@@ -11,10 +11,10 @@ class TeacherSeeder extends Seeder
 {
     public function run(): void
     {
-        $organizationId = Organization::query()->where('slug', 'nujum-al-huda')->value('id');
+        $organizationId = Organization::query()->where('slug', 'jiloul-jadid')->value('id');
 
         if (! $organizationId) {
-            $this->command?->warn('Organisation nujum-al-huda introuvable. TeacherSeeder ignoré.');
+            $this->command?->warn('Organisation jiloul-jadid introuvable. TeacherSeeder ignoré.');
 
             return;
         }
@@ -24,7 +24,7 @@ class TeacherSeeder extends Seeder
                 'user' => [
                     'first_name' => 'Cheikh Abdoulaye',
                     'last_name' => 'Diop',
-                    'email' => 'a.diop@nujumalhuda.com',
+                    'email' => 'a.diop@jilouljadid.com',
                 ],
                 'title_i18n' => [
                     'fr' => 'Enseignant de Coran et Tajwid',
@@ -103,7 +103,7 @@ class TeacherSeeder extends Seeder
                 'user' => [
                     'first_name' => 'Ousmane',
                     'last_name' => 'Seck',
-                    'email' => 'o.seck@nujumalhuda.com',
+                    'email' => 'o.seck@jilouljadid.com',
                 ],
                 'title_i18n' => [
                     'fr' => 'Enseignant de langue arabe',
@@ -155,7 +155,7 @@ class TeacherSeeder extends Seeder
                 'user' => [
                     'first_name' => 'Serigne Fallou',
                     'last_name' => 'Mbacké',
-                    'email' => 's.mbacke@nujumalhuda.com',
+                    'email' => 's.mbacke@jilouljadid.com',
                 ],
                 'title_i18n' => [
                     'fr' => 'Spécialiste Baye Niasse & sciences islamiques',
@@ -233,7 +233,7 @@ class TeacherSeeder extends Seeder
                 'user' => [
                     'first_name' => 'Aïcha',
                     'last_name' => 'Ndiaye',
-                    'email' => 'a.ndiaye@nujumalhuda.com',
+                    'email' => 'a.ndiaye@jilouljadid.com',
                 ],
                 'title_i18n' => [
                     'fr' => 'Enseignante Coran — enfants & femmes',
@@ -285,7 +285,7 @@ class TeacherSeeder extends Seeder
                 'user' => [
                     'first_name' => 'Mamadou',
                     'last_name' => 'Ba',
-                    'email' => 'm.ba@nujumalhuda.com',
+                    'email' => 'm.ba@jilouljadid.com',
                 ],
                 'title_i18n' => [
                     'fr' => 'Enseignant de fiqh et hadith',
@@ -363,7 +363,7 @@ class TeacherSeeder extends Seeder
                 'user' => [
                     'first_name' => 'Khady',
                     'last_name' => 'Sarr',
-                    'email' => 'k.sarr@nujumalhuda.com',
+                    'email' => 'k.sarr@jilouljadid.com',
                 ],
                 'title_i18n' => [
                     'fr' => 'Enseignante d\'arabe & initiation',

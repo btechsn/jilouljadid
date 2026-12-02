@@ -14,6 +14,8 @@ import {
   STRIPE_DONATION_URL,
   WALLET_DONATION_URL,
 } from "@/lib/donation-links";
+import { OUTSIDE_APP_ORIGIN, useNativeIosApp } from "@/lib/native-app";
+import { paypalEuros } from "@/lib/paypal";
 import { cn } from "@/lib/utils";
 
 const FIELD =
@@ -60,12 +62,6 @@ function externalUrlFor(method: DonateMethod): string {
   return WALLET_DONATION_URL;
 }
 
-/** Méthode envoyée à l’API (paypal n’est pas encore une passerelle backend). */
-function apiMethodFor(method: DonateMethod): "stripe" | "wave" | "orange_money" | "bank_transfer" {
-  if (method === "paypal") return "bank_transfer";
-  return method;
-}
-
 export function SupportBoard() {
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -84,6 +80,8 @@ export function SupportBoard() {
   const [donateStatus, setDonateStatus] = useState<"idle" | "ok" | "error">("idle");
   const [donateError, setDonateError] = useState("");
   const [checkoutUrl, setCheckoutUrl] = useState("");
+  const returnStatus = searchParams.get("status");
+  const iosApp = useNativeIosApp();
 
   useEffect(() => {
     setMethod(resolveInitialMethod(searchParams.get("method")));
@@ -132,7 +130,8 @@ export function SupportBoard() {
         is_anonymous: anonymous,
         amount_minor: Number(amount),
         message: message.trim() || null,
-        method: apiMethodFor(method),
+        method,
+        locale,
       })) as { checkout_url?: string };
       const url = typeof response.checkout_url === "string" ? response.checkout_url : "";
       setDonateStatus("ok");
@@ -155,12 +154,30 @@ export function SupportBoard() {
 
       <section className="relative bg-[#eef1f4] py-10 sm:py-14">
         <div className="nh-container relative">
+          {iosApp ? (
+            <div className="mx-auto max-w-2xl rounded-3xl bg-white p-6 text-center shadow-xl shadow-brand-950/5 ring-1 ring-black/5 sm:p-8">
+              <h2 className="font-sans text-2xl font-extrabold text-content">{t("donateTitle")}</h2>
+              <p className="mt-3 text-sm text-content-secondary">{t("appDonateHint")}</p>
+              <a
+                href={`${OUTSIDE_APP_ORIGIN}/${locale}/soutien`}
+                className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-brand-900 px-8 text-sm font-semibold uppercase tracking-wide text-white hover:bg-brand-800"
+              >
+                {t("appDonateCta")}
+              </a>
+            </div>
+          ) : (
           <form
             onSubmit={submitDonation}
             className="mx-auto max-w-2xl rounded-3xl bg-white p-6 shadow-xl shadow-brand-950/5 ring-1 ring-black/5 sm:p-8"
           >
             <h2 className="font-sans text-2xl font-extrabold text-content">{t("donateTitle")}</h2>
             <p className="mt-2 text-sm text-content-secondary">{t("donateLede")}</p>
+
+            {returnStatus === "success" ? (
+              <p className="mt-5 rounded-2xl bg-brand-50 p-4 text-sm font-semibold text-brand-950">{t("returnSuccess")}</p>
+            ) : returnStatus === "cancel" ? (
+              <p className="mt-5 rounded-2xl bg-gold-100/70 p-4 text-sm text-brand-950">{t("returnCancel")}</p>
+            ) : null}
 
             <div className="mt-6">
               <p className="mb-3 text-sm font-semibold text-content">{t("method")}</p>
@@ -190,6 +207,7 @@ export function SupportBoard() {
                   </button>
                 ))}
               </div>
+              {method === "paypal" ? <p className="mt-3 text-xs text-content-secondary">{t("paypalHint", { amount: paypalEuros(Number(amount) || 0, locale) })}</p> : null}
             </div>
 
             {donateStatus === "ok" ? (
@@ -256,6 +274,7 @@ export function SupportBoard() {
               </div>
             )}
           </form>
+          )}
         </div>
 
         <div className="nh-container relative mt-6">

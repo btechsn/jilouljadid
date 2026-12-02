@@ -11,10 +11,10 @@ class ProgramSeeder extends Seeder
 {
     public function run(): void
     {
-        $organizationId = Organization::query()->where('slug', 'nujum-al-huda')->value('id');
+        $organizationId = Organization::query()->where('slug', 'jiloul-jadid')->value('id');
 
         if (! $organizationId) {
-            $this->command?->warn('Organisation nujum-al-huda introuvable. ProgramSeeder ignoré.');
+            $this->command?->warn('Organisation jiloul-jadid introuvable. ProgramSeeder ignoré.');
 
             return;
         }

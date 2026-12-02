@@ -17,6 +17,7 @@ class DahiraJoinRequest extends Model
         'first_name',
         'last_name',
         'phone',
+        'email',
         'message',
         'status',
         'reviewed_by',

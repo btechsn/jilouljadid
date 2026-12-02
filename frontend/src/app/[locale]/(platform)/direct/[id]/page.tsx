@@ -91,7 +91,11 @@ export default function DirectDetailPage() {
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={thumb} alt="" className="aspect-video w-full object-cover opacity-90" />
+              <img
+                src={thumb}
+                alt={stream.title}
+                className="mx-auto block h-auto w-full object-contain"
+              />
             )}
             {isLive ? (
               <span className="absolute start-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-md">

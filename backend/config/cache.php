@@ -14,5 +14,5 @@ return [
             'lock_connection' => 'default',
         ],
     ],
-    'prefix' => env('CACHE_PREFIX', 'nujumalhuda_cache_'),
+    'prefix' => env('CACHE_PREFIX', 'jilouljadid_cache_'),
 ];

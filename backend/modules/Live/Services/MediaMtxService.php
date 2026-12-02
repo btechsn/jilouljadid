@@ -94,7 +94,7 @@ class MediaMtxService
      */
     public function getWhepUrl(LiveStream $stream): string
     {
-        $baseWhep = config('mediamtx.whep_url', 'https://stream.nujumalhuda.com/whep');
+        $baseWhep = config('mediamtx.whep_url', 'https://stream.jilouljadid.com/whep');
         return "{$baseWhep}/{$stream->publish_key}";
     }
 
@@ -103,7 +103,7 @@ class MediaMtxService
      */
     public function getHlsUrl(LiveStream $stream): string
     {
-        $baseHls = config('mediamtx.hls_url', 'https://stream.nujumalhuda.com/hls');
+        $baseHls = config('mediamtx.hls_url', 'https://stream.jilouljadid.com/hls');
         return "{$baseHls}/{$stream->publish_key}/index.m3u8";
     }
 
@@ -112,7 +112,7 @@ class MediaMtxService
      */
     public function getRtmpIngestUrl(LiveStream $stream): string
     {
-        $baseRtmp = config('mediamtx.rtmp_ingest_url', 'rtmp://ingest.nujumalhuda.com:1935');
+        $baseRtmp = config('mediamtx.rtmp_ingest_url', 'rtmp://ingest.jilouljadid.com:1935');
         $channel = $stream->channel->slug;
         return "{$baseRtmp}/{$channel}/{$stream->publish_key}";
     }

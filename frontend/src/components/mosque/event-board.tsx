@@ -25,6 +25,8 @@ export type EventCard = {
   youtubeUrl: string;
   gallery?: string[];
   featured?: boolean;
+  /** Rang dans le slider accueil (plus petit = plus tôt). */
+  sortOrder?: number;
 };
 
 const FALLBACKS = [
@@ -101,7 +103,7 @@ function EventListItem({
             alt=""
             fill
             sizes="(min-width: 64rem) 20vw, 40vw"
-            className="object-cover object-top"
+            className="object-cover object-[center_25%]"
             unoptimized={isRemoteUpload(item.image || imageFallback)}
           />
           <span
@@ -242,6 +244,9 @@ export function EventBoard({ items: initialItems = [] }: { items?: EventCard[] }
     return [...items]
       .sort((a, b) => {
         if (!!a.featured !== !!b.featured) return a.featured ? -1 : 1;
+        const orderA = a.sortOrder && a.sortOrder > 0 ? a.sortOrder : Number.MAX_SAFE_INTEGER;
+        const orderB = b.sortOrder && b.sortOrder > 0 ? b.sortOrder : Number.MAX_SAFE_INTEGER;
+        if (orderA !== orderB) return orderA - orderB;
         return bySoonest(a, b);
       })
       .filter((item) => {

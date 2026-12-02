@@ -36,6 +36,13 @@ class User extends Authenticatable implements HasAvatar, HasName
         'locale',
         'timezone',
         'avatar',
+        'membership_card_enabled',
+        'membership_number',
+        'birth_date',
+        'birth_place',
+        'card_fonction',
+        'card_country',
+        'card_joined_at',
         'email_verified_at',
         'phone_verified_at',
         'last_login_at',
@@ -63,8 +70,19 @@ class User extends Authenticatable implements HasAvatar, HasName
             'phone_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'disabled_at' => 'datetime',
+            'birth_date' => 'date',
+            'card_joined_at' => 'date',
+            'membership_card_enabled' => 'boolean',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * URL publique de la photo (carte / profil).
+     */
+    public function avatarPublicUrl(): ?string
+    {
+        return $this->getFilamentAvatarUrl();
     }
 
     /**
@@ -241,10 +259,9 @@ class User extends Authenticatable implements HasAvatar, HasName
     {
         return $this->hasAnyRole([
             'admin',
-            'director',
+            'coordinator',
             'secretary',
-            'teacher',
-            'academic_admin',
+            'media',
         ]);
     }
 

@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { api } from "@/lib/api";
-import { readEditorial } from "@/lib/editorial";
-import { materialSource, readCachedLesson, storeLesson, type CachedLesson, type CachedMaterial } from "@/lib/lesson-cache";
 
-const CATEGORIES = ["announcements", "prayers", "hadith", "live", "contributions"] as const;
+/** Catégories push Jiloul Jadid (pas de prières / hadith). */
+const CATEGORIES = ["announcements", "live", "community", "contributions"] as const;
 
 type Category = (typeof CATEGORIES)[number];
 
@@ -27,13 +26,34 @@ function urlBase64ToUint8Array(value: string): Uint8Array {
   return Uint8Array.from(raw, (char) => char.charCodeAt(0));
 }
 
+function isJjNotification(item: AccountNotification): boolean {
+  const type = item.type || "";
+  if (type.startsWith("prayer.") || type === "hadith.daily") {
+    return false;
+  }
+  const blob = `${item.title || ""} ${item.message || ""}`.toLowerCase();
+  if (/pri[eè]re|khutba|hadith|iqama|fajr|dhuhr|asr|maghrib|isha/.test(blob)) {
+    return false;
+  }
+  return (
+    type === "dahira.contribution_due" ||
+    type === "community.chat_message" ||
+    type === "event.published" ||
+    type.startsWith("announcement.") ||
+    type.startsWith("live.") ||
+    type.startsWith("event.") ||
+    type.startsWith("community.") ||
+    type.startsWith("discussion.") ||
+    type.startsWith("dahira.")
+  );
+}
+
 export function AlertSection() {
   const t = useTranslations("comfort");
   const [prefs, setPrefs] = useState<Record<Category, boolean>>({
     announcements: false,
-    prayers: false,
-    hadith: false,
     live: false,
+    community: false,
     contributions: false,
   });
   const [ready, setReady] = useState(false);
@@ -51,7 +71,13 @@ export function AlertSection() {
     ])
       .then(([preferences, settings]) => {
         if (ignore) return;
-        const next = { announcements: false, prayers: false, hadith: false, live: false, contributions: false };
+        // Aligné sur le backend : directs / chat / annonces actifs par défaut (sauf refus).
+        const next: Record<Category, boolean> = {
+          announcements: true,
+          live: true,
+          community: true,
+          contributions: false,
+        };
         const rows = preferences.data?.preferences ?? [];
         for (const row of rows) {
           if (row.category in next) next[row.category as Category] = Boolean(row.enabled);
@@ -70,26 +96,26 @@ export function AlertSection() {
 
   useEffect(() => {
     let ignore = false;
-    api.getNotifications().then((response) => {
-      if (ignore) return;
-      const payload = response.data as any;
-      const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [];
-      setNotifications(rows.filter((item: AccountNotification) =>
-        item.type === "dahira.contribution_due" ||
-        item.type.startsWith("announcement.") ||
-        item.type.startsWith("prayer.") ||
-        item.type === "hadith.daily",
-      ));
-    }).catch(() => {
-      if (!ignore) setNotifications([]);
-    });
-    return () => { ignore = true; };
+    api
+      .getNotifications()
+      .then((response) => {
+        if (ignore) return;
+        const payload = response.data as any;
+        const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [];
+        setNotifications(rows.filter((item: AccountNotification) => isJjNotification(item)));
+      })
+      .catch(() => {
+        if (!ignore) setNotifications([]);
+      });
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   async function markRead(id: string) {
     try {
       await api.markNotificationRead(id);
-      setNotifications((current) => current.map((item) => item.id === id ? { ...item, is_read: true } : item));
+      setNotifications((current) => current.map((item) => (item.id === id ? { ...item, is_read: true } : item)));
     } catch {
       setMessage(t("notificationReadError"));
     }
@@ -154,15 +180,26 @@ export function AlertSection() {
       {notifications.length ? (
         <ul className="mt-4 space-y-3">
           {notifications.map((notification) => (
-            <li key={notification.id} className={`rounded-2xl p-4 ring-1 ring-black/5 ${notification.is_read ? "bg-[#f8f9fa]" : "bg-gold-100/50"}`}>
+            <li
+              key={notification.id}
+              className={`rounded-2xl p-4 ring-1 ring-black/5 ${notification.is_read ? "bg-[#f8f9fa]" : "bg-gold-100/50"}`}
+            >
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-sm font-bold text-content">{notification.title}</p>
                   <p className="mt-1 text-sm text-content-secondary">{notification.message}</p>
-                  <p className="mt-2 text-xs text-content-secondary">{new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(notification.created_at))}</p>
+                  <p className="mt-2 text-xs text-content-secondary">
+                    {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(notification.created_at))}
+                  </p>
                 </div>
                 {!notification.is_read ? (
-                  <button type="button" onClick={() => void markRead(notification.id)} className="shrink-0 text-xs font-semibold text-brand-800 underline">{t("markRead")}</button>
+                  <button
+                    type="button"
+                    onClick={() => void markRead(notification.id)}
+                    className="shrink-0 text-xs font-semibold text-brand-800 underline"
+                  >
+                    {t("markRead")}
+                  </button>
                 ) : null}
               </div>
             </li>
@@ -195,97 +232,5 @@ export function AlertSection() {
       </ul>
       {message ? <p className="mt-4 text-sm text-content-secondary">{message}</p> : null}
     </div>
-  );
-}
-
-export function LessonSection({ locale }: { locale: string }) {
-  const t = useTranslations("comfort");
-  const [lesson, setLesson] = useState<CachedLesson | null>(null);
-  const [sources, setSources] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
-  const [offline, setOffline] = useState(false);
-
-  useEffect(() => {
-    let ignore = false;
-    api
-      .getCurrentLesson()
-      .then(async (response) => {
-        if (ignore) return;
-        const data = response.data as CachedLesson | null;
-        if (!data) {
-          setLesson(await readCachedLesson());
-          setOffline(true);
-        } else {
-          setLesson(await storeLesson(data));
-        }
-        setLoading(false);
-      })
-      .catch(async () => {
-        if (ignore) return;
-        setLesson(await readCachedLesson());
-        setOffline(true);
-        setLoading(false);
-      });
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!lesson) return;
-    let cancelled = false;
-    Promise.all(
-      lesson.materials.map(async (material) => [material.url, await materialSource(material)] as const),
-    ).then((pairs) => {
-      if (!cancelled) setSources(Object.fromEntries(pairs));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [lesson]);
-
-  if (loading) {
-    return <div className="h-40 animate-pulse rounded-2xl bg-[#f3f4f6]" />;
-  }
-
-  if (!lesson) {
-    return <p className="text-sm text-content-secondary">{t("lessonEmpty")}</p>;
-  }
-
-  const title = readEditorial(lesson.title, locale).text;
-  const content = lesson.content ? readEditorial(lesson.content, locale).text : "";
-  const course = lesson.course ? readEditorial(lesson.course, locale).text : "";
-
-  return (
-    <div>
-      <h2 className="font-sans text-xl font-extrabold text-content">{title}</h2>
-      {course ? <p className="mt-1 text-sm text-content-secondary">{course}</p> : null}
-      <p className="mt-3 text-sm text-brand-800">{offline ? t("lessonOffline") : t("lessonCached")}</p>
-      {content ? <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-content">{content}</p> : null}
-      <ul className="mt-6 space-y-4">
-        {lesson.materials.map((material) => (
-          <li key={material.url}>
-            <MaterialRow material={material} source={sources[material.url] || material.url} label={t(material.kind === "audio" ? "lessonAudio" : "lessonFile")} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function MaterialRow({ material, source, label }: { material: CachedMaterial; source: string; label: string }) {
-  if (material.kind === "audio") {
-    return (
-      <div>
-        <p className="mb-2 text-sm font-semibold text-content">{material.name}</p>
-        <audio controls src={source} className="w-full" />
-      </div>
-    );
-  }
-
-  return (
-    <a href={source} target="_blank" rel="noopener" className="text-sm font-semibold text-brand-800">
-      {label} — {material.name}
-    </a>
   );
 }

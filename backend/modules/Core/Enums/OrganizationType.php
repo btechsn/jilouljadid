@@ -24,7 +24,7 @@ enum OrganizationType: string
         return match ($this) {
             self::CENTER => 'Centre',
             self::MOSQUE => 'Mosquée',
-            self::DAHIRA => 'Dahira',
+            self::DAHIRA => 'Section',
             self::ZAWIYA => 'Zawiya',
         };
     }

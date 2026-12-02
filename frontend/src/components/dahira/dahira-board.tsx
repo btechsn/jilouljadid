@@ -225,6 +225,7 @@ export function JoinRequestModal({
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<"idle" | "ok" | "error">("idle");
@@ -248,6 +249,7 @@ export function JoinRequestModal({
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         phone: phone.trim(),
+        email: email.trim() || undefined,
         message: message.trim() || undefined,
       });
       if (result?.id) {
@@ -318,6 +320,14 @@ export function JoinRequestModal({
               placeholder={t("phone")}
               aria-label={t("phone")}
               className="nh-numeric w-full rounded-full border border-black/10 bg-[#f3f4f6] px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-gold-300/50"
+            />
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={t("email")}
+              aria-label={t("email")}
+              className="w-full rounded-full border border-black/10 bg-[#f3f4f6] px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-gold-300/50"
             />
             <textarea
               value={message}

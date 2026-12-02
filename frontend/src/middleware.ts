@@ -1,12 +1,8 @@
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
-import { locales } from "./i18n/request";
+import { routing } from "./i18n/routing";
 
-const handleI18n = createMiddleware({
-  locales,
-  defaultLocale: "fr",
-  localeDetection: true,
-});
+const handleI18n = createMiddleware(routing);
 
 const ADMIN_BASE =
   process.env.NEXT_PUBLIC_ADMIN_URL || "http://127.0.0.1:8000/jj/administration";

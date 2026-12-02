@@ -26,8 +26,8 @@
     "hadith": "Hadith du jour",
     "live": "Direct",
     "contributions": "Rappels de cotisation",
-    "notificationsInbox": "Rappels reçus",
-    "noContributionNotifications": "Aucune notification pour le moment.",
+    "notificationsInbox": "Messages reçus",
+    "noContributionNotifications": "Aucune notification pour le moment. Les discussions se trouvent dans Communauté.",
     "markRead": "Marquer comme lu",
     "notificationReadError": "Impossible de mettre à jour cette notification.",
     "close": "Fermer",
@@ -41,7 +41,7 @@
     "installChrome": "Cette page est ouverte dans une application qui ne peut pas l’installer. Ouvre-la dans Chrome, puis appuie sur le bouton doré.",
     "installOpenChrome": "Ouvrir dans Chrome",
     "installStarted": "C’est confirmé. L’icône Jiloul Jadid est sur l’écran d’accueil du téléphone. L’application s’ouvre ensuite sur la page d’accueil du site.",
-    "alertsLede": "Tout est éteint au départ. Activez seulement ce que vous voulez recevoir.",
+    "alertsLede": "Activez seulement ce que vous voulez recevoir : annonces, directs, discussions et cotisations.",
     "alertsOn": "Activé",
     "alertsOff": "Désactivé",
     "alertsDenied": "Le navigateur a refusé les notifications.",
@@ -51,7 +51,8 @@
     "lessonCached": "Cette leçon, son audio et ses documents sont gardés sur cet appareil.",
     "lessonOffline": "Vous êtes hors ligne. Voici la leçon gardée sur cet appareil.",
     "lessonAudio": "Audio",
-    "lessonFile": "Ouvrir le document"
+    "lessonFile": "Ouvrir le document",
+    "community": "Discussions & communauté"
   },
   "search": {
     "title": "Recherche",
@@ -88,7 +89,7 @@
   },
   "nav": {
     "home": "Accueil",
-    "about": "À propos",
+    "about": "Accueil",
     "programs": "Programmes",
     "mosque": "Mosquée",
     "live": "Direct",
@@ -149,23 +150,51 @@
     "memberSince": "Membre depuis {date}",
     "welcome": "Bonjour {name}",
     "sectionProfile": "Mon profil",
+    "sectionCard": "Carte de membre",
+    "cardTitle": "Carte de membre",
+    "cardBadge": "Carte de membre",
+    "cardReady": "Votre carte est prête. Vous pouvez l’imprimer.",
+    "cardLocked": "Carte visible en aperçu, impression non autorisée pour le moment.",
+    "cardLockedHint": "Payez votre carte en ligne : elle est générée et imprimable dès la confirmation du paiement.",
+    "cardPrint": "Imprimer / télécharger PDF",
+    "cardFullName": "Nom et prénom",
+    "cardBirthDate": "Date de naissance",
+    "cardPlace": "Lieu",
+    "cardNumber": "N° de membre",
+    "cardFonction": "Fonction",
+    "cardJoined": "Date d’adhésion",
     "sectionLesson": "Ma leçon",
     "sectionAlerts": "Notifications",
     "saveProfile": "Enregistrer",
     "savingProfile": "Enregistrement…",
     "profileSaved": "Profil mis à jour.",
     "profileError": "Le profil n'a pas pu être enregistré.",
+    "avatarLabel": "Photo de profil",
+    "avatarHint": "Utilisée aussi sur votre carte de membre. JPEG, PNG ou WebP, 4 Mo max.",
+    "avatarChoose": "Choisir une photo",
+    "avatarUploading": "Envoi…",
+    "avatarSaved": "Photo mise à jour.",
+    "avatarError": "La photo n’a pas pu être envoyée.",
+    "passwordTitle": "Mot de passe",
+    "passwordHint": "Choisissez un mot de passe d’au moins 8 caractères.",
+    "currentPassword": "Mot de passe actuel",
+    "passwordSubmit": "Changer le mot de passe",
+    "passwordSaving": "Mise à jour…",
+    "passwordSaved": "Mot de passe mis à jour.",
+    "passwordError": "Le mot de passe n’a pas pu être modifié.",
     "emailReadOnly": "L'adresse e-mail ne se modifie pas depuis cette page.",
+    "emailAddHint": "Ajoutez votre e-mail : il servira pour la connexion et les invitations.",
+    "profileLockedHint": "Prénom, nom, e-mail et téléphone ne sont modifiables que s’ils sont encore vides.",
     "localeLabel": "Langue",
     "localeFr": "Français",
     "localeEn": "Anglais",
     "localeAr": "Arabe",
     "sectionChildren": "Suivi de mes enfants",
     "sectionProgress": "Ma progression",
-    "sectionDahira": "Mon dahira",
+    "sectionDahira": "Ma section",
     "sectionStaff": "Espace administration",
     "teacherConsole": "Console enseignant",
-    "sectionStaffLede": "Vous avez un rôle dans l'équipe. La gestion complète se fait dans l'administration.",
+    "sectionStaffLede": "Vous avez un rôle dans l’équipe Jiloul Jadid. La gestion se fait dans l’administration.",
     "noChildren": "Aucun enfant rattaché à votre compte pour le moment.",
     "noProgress": "Aucun suivi de progression pour le moment.",
     "dossierTitle": "Dossiers d’inscription",
@@ -217,15 +246,55 @@
     "certificateCode": "Certificat {code}",
     "roles": {
       "admin": "Administrateur",
-      "director": "Directeur",
-      "secretary": "Secrétaire",
-      "teacher": "Enseignant",
-      "academic_admin": "Responsable pédagogique",
-      "dahira_muqaddam": "Muqaddam",
-      "dahira_secretary": "Secrétaire du dahira",
-      "dahira_treasurer": "Trésorier",
-      "dahira_member": "Membre"
-    }
+      "coordinator": "Coordinateur national",
+      "secretary": "Secrétaire général",
+      "media": "Communication & médias",
+      "section_lead": "Responsable de section",
+      "section_secretary": "Secrétaire de section",
+      "section_treasurer": "Trésorier de section",
+      "section_member": "Membre de section"
+    },
+    "sectionChat": "Discussions",
+    "sectionChatLedeMember": "Salons de section et messages privés : écrivez en direct, badge pour les non lus.",
+    "sectionChatLedeGuest": "Rejoignez une section pour discuter avec les membres. En attendant, vous pouvez parcourir la communauté.",
+    "openDiscussions": "Ouvrir les discussions",
+    "openCommunity": "Voir la communauté",
+    "chatEmptyRooms": "Aucun salon pour le moment. Rejoignez une section ou écrivez à un membre.",
+    "chatNoMessages": "Aucun message pour l’instant. Écrivez le premier.",
+    "chatLiveHint": "Conversation de section",
+    "chatDirectHint": "Conversation privée",
+    "chatKindSection": "Section",
+    "chatKindDirect": "Privé",
+    "chatNewDirect": "Écrire à un membre",
+    "chatCancelDirect": "Fermer",
+    "chatFindMember": "Chercher un membre",
+    "chatFindMemberPlaceholder": "Prénom ou nom…",
+    "chatNoMembers": "Aucun membre trouvé dans vos sections.",
+    "chatPlaceholder": "Écrire un message…",
+    "chatSend": "Envoyer",
+    "chatLoadError": "Impossible de charger les discussions.",
+    "chatSendError": "Le message n’a pas pu être envoyé.",
+    "chatDirectError": "Impossible d’ouvrir la conversation privée.",
+    "impersonatingAs": "Vous consultez le compte de {name}",
+    "leaveImpersonation": "Quitter l’impersonation",
+    "cardPrintDuplexHint": "À l’impression : 2 pages (recto puis verso). Activez « Recto verso » / « Impression double face » sur l’imprimante.",
+    "cardFieldsHint": "Renseignez naissance, lieu, fonction et pays. Le n° et la date d’adhésion sont attribués à la validation.",
+    "cardPlacePh": "Ex. Medina Baye Kaolack",
+    "cardFonctionPh": "Ex. Membre, Guide Religieux…",
+    "cardNumberHint": "Attribué automatiquement à l’activation de la carte.",
+    "cardJoinedHint": "Fixée automatiquement quand admin, secrétaire ou trésorier active la carte.",
+    "cardCountry": "Pays",
+    "cardPayCta": "Payer ma carte · {amount}",
+    "cardPayPending": "Votre demande est enregistrée : le bureau confirme votre paiement puis active votre carte.",
+    "cardPayPendingCta": "Voir ma demande",
+    "deleteAccountTitle": "Supprimer mon compte",
+    "deleteAccountHint": "Votre compte, votre carte de membre, vos adhésions et vos messages seront définitivement supprimés. Les paiements déjà effectués restent dans la comptabilité de l’association.",
+    "deleteAccountOpen": "Supprimer mon compte",
+    "deleteAccountConfirm": "Je comprends que cette suppression est immédiate et définitive.",
+    "deleteAccountSubmit": "Supprimer définitivement",
+    "deleteAccountBusy": "Suppression…",
+    "deleteAccountCancel": "Annuler",
+    "deleteAccountError": "La suppression a échoué. Réessayez."
   },
   "announcements": {
     "title": "Annonces",
@@ -383,7 +452,9 @@
     }
   },
   "news": {
-    "errors": { "loading": "Les actualités n'ont pas pu être chargées." },
+    "errors": {
+      "loading": "Les actualités n'ont pas pu être chargées."
+    },
     "eyebrow": "Institut",
     "title": "Actualités",
     "lede": "Les annonces, les enseignements et la vie de l'institut Jiloul Jadid.",
@@ -424,7 +495,9 @@
     }
   },
   "live": {
-    "errors": { "loading": "Les directs n'ont pas pu être chargés." },
+    "errors": {
+      "loading": "Les directs n'ont pas pu être chargés."
+    },
     "liveNow": "En direct maintenant",
     "liveBadge": "En direct",
     "notYetLive": "Pas encore de direct",
@@ -486,7 +559,9 @@
     }
   },
   "replay": {
-    "errors": { "loading": "Les replays n'ont pas pu être chargés." },
+    "errors": {
+      "loading": "Les replays n'ont pas pu être chargés."
+    },
     "listTitle": "Les replays",
     "resultsCount": "{count} résultats",
     "empty": "Aucun direct terminé pour le moment.",
@@ -507,7 +582,9 @@
     }
   },
   "recitations": {
-    "errors": { "loading": "Les récitations n'ont pas pu être chargées." },
+    "errors": {
+      "loading": "Les récitations n'ont pas pu être chargées."
+    },
     "listTitle": "Bibliothèque de récitations",
     "resultsCount": "{count} récitations",
     "empty": "Aucune récitation publique pour le moment.",
@@ -526,7 +603,9 @@
     "nowPlaying": "En cours"
   },
   "library": {
-    "errors": { "loading": "La bibliothèque n'a pas pu être chargée." },
+    "errors": {
+      "loading": "La bibliothèque n'a pas pu être chargée."
+    },
     "empty": "Aucun ouvrage ne correspond à votre recherche.",
     "searchPlaceholder": "Rechercher un ouvrage…",
     "searchSubmit": "Rechercher",
@@ -556,10 +635,87 @@
     "detail": {
       "back": "Retour à la bibliothèque",
       "notFound": "Cet ouvrage est introuvable."
+    },
+    "reader": {
+      "close": "Fermer la lecture",
+      "loadingDoc": "Préparation de la lecture…",
+      "error": "Impossible d’ouvrir ce PDF ici.",
+      "openExternal": "Ouvrir le fichier",
+      "prev": "Préc.",
+      "next": "Suiv.",
+      "page": "Page",
+      "zoomIn": "Zoom +",
+      "zoomOut": "Zoom −",
+      "progressiveHint": "Lecture page par page : seuls les passages consultés sont chargés, plus rapide sur mobile."
     }
   },
+  "cardOrder": {
+    "eyebrow": "Adhésion",
+    "title": "Carte de membre",
+    "lede": "Remplissez le formulaire, réglez la carte et elle est générée dans votre espace. Le bureau imprime ensuite votre carte physique.",
+    "formTitle": "Obtenir ma carte",
+    "step1": "Je remplis mes informations",
+    "step2": "Je paie la carte",
+    "step3": "Ma carte est générée et imprimée",
+    "unavailable": "La commande de carte sera bientôt ouverte : le bureau doit encore fixer son prix.",
+    "needAccount": "Pour obtenir votre carte, créez un compte ou connectez-vous. Vous reviendrez ensuite directement ici.",
+    "createAccount": "Créer un compte",
+    "login": "Se connecter",
+    "cardReady": "Votre carte de membre est active.",
+    "cardNumber": "N° {number}",
+    "cardPrintNote": "Elle est disponible dans votre tableau de bord. Le bureau a été prévenu pour imprimer votre carte physique.",
+    "openDashboard": "Voir ma carte",
+    "waitingConfirmation": "Paiement en cours de confirmation… Votre carte apparaîtra ici automatiquement.",
+    "paymentCancelled": "Le paiement a été annulé. Vous pouvez réessayer.",
+    "photo": "Photo de la carte",
+    "photoHint": "Photo de face, visage bien visible.",
+    "addPhoto": "Ajouter une photo",
+    "changePhoto": "Changer la photo",
+    "photoError": "La photo n’a pas pu être envoyée.",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "phone": "Téléphone",
+    "birthDate": "Date de naissance",
+    "birthPlace": "Lieu de naissance",
+    "country": "Pays",
+    "fonction": "Fonction (facultatif)",
+    "fonctionPh": "Ex. Membre, Secrétaire de section…",
+    "method": "Moyen de paiement",
+    "methods": {
+      "wave": "Wave",
+      "orange_money": "Orange Money",
+      "stripe": "Carte bancaire",
+      "manual": "Payer au bureau",
+      "paypal": "PayPal"
+    },
+    "mobileHint": "Sur téléphone, l’application de paiement s’ouvre directement pour valider.",
+    "stripeHint": "Paiement sécurisé par carte bancaire.",
+    "manualHint": "Vous payez auprès d’un responsable (espèces ou transfert) ; le bureau confirme puis active votre carte.",
+    "submitPay": "Payer {amount}",
+    "submitManual": "Envoyer ma demande",
+    "manualSent": "Demande enregistrée.",
+    "manualPendingTitle": "Demande en attente de paiement",
+    "manualPendingBody": "Réglez {amount} auprès d’un responsable du mouvement.",
+    "manualPendingNote": "Dès que le bureau confirme votre paiement, votre carte est générée dans votre espace.",
+    "loading": "Chargement…",
+    "error": "La demande n’a pas pu être envoyée.",
+    "ctaEyebrow": "Adhésion",
+    "ctaTitle": "Votre carte de membre",
+    "ctaLede": "Formulaire en ligne, paiement, carte générée puis imprimée par le bureau.",
+    "ctaButton": "Obtenir ma carte de membre",
+    "ctaButtonShort": "Obtenir ma carte",
+    "transferHint": "Envoyez {amount} par {method} au numéro ci-dessous, puis validez votre demande. Le bureau confirme la réception et active votre carte.",
+    "transferPendingBody": "Envoyez {amount} par {method} au numéro :",
+    "copyNumber": "Copier le numéro",
+    "numberCopied": "Numéro copié",
+    "submitTransfer": "Valider ma demande",
+    "payNowTitle": "Payer maintenant en ligne :",
+    "paypalHint": "Paiement via PayPal, facturé {amount} (PayPal n’accepte pas le franc CFA)."
+  },
   "media": {
-    "errors": { "loading": "La médiathèque n'a pas pu être chargée." },
+    "errors": {
+      "loading": "La médiathèque n'a pas pu être chargée."
+    },
     "empty": "Aucun média publié pour le moment.",
     "noMatch": "Aucun média pour cette recherche.",
     "search": "Rechercher",
@@ -567,8 +723,12 @@
     "filters": {
       "all": "Tous",
       "photo": "Photos",
-      "video": "Vidéos"
+      "video": "Vidéos",
+      "playlist": "Playlists"
     },
+    "playlistsTitle": "Playlists YouTube",
+    "playlistsLede": "Retrouvez les séries vidéo du mouvement sur YouTube.",
+    "openPlaylist": "Ouvrir la playlist",
     "untitledEvent": "Événement",
     "eventGroup": "Événement",
     "itemsCount": "{count, plural, one {# média} other {# médias}}",
@@ -692,7 +852,9 @@
     }
   },
   "community": {
-    "errors": { "loading": "La communauté n'a pas pu être chargée." },
+    "errors": {
+      "loading": "La communauté n'a pas pu être chargée."
+    },
     "discussionsTitle": "Discussions récentes",
     "groupsTitle": "Cercles & dahiras",
     "sectionsTitle": "Les sections",
@@ -734,13 +896,15 @@
       "firstName": "Prénom",
       "lastName": "Nom",
       "phone": "Téléphone",
+      "email": "E-mail (recommandé)",
       "message": "Message (optionnel)",
       "submit": "Envoyer la demande",
       "cancel": "Annuler",
       "close": "Fermer",
       "loading": "Envoi…",
-      "success": "Demande envoyée. Après acceptation, connectez-vous pour tchatter.",
-      "error": "La demande n'a pas abouti. Réessayez."
+      "success": "Demande envoyée. Après acceptation, vous recevrez un e-mail et/ou un WhatsApp avec un lien pour créer votre mot de passe.",
+      "alreadyPending": "Vous avez déjà une demande en attente pour cette section. Pas besoin de réessayer : le secrétariat la traitera.",
+      "error": "La demande n'a pas abouti. Vérifiez vos informations et réessayez."
     },
     "register": {
       "lede": "Indiquez vos coordonnées pour confirmer votre présence.",
@@ -776,7 +940,9 @@
     }
   },
   "dahira": {
-    "errors": { "loading": "Les dahiras n'ont pas pu être chargés." },
+    "errors": {
+      "loading": "Les dahiras n'ont pas pu être chargés."
+    },
     "groupsTitle": "Les dahiras",
     "search": "Rechercher",
     "searchPlaceholder": "Rechercher un dahira…",
@@ -795,12 +961,13 @@
       "firstName": "Prénom",
       "lastName": "Nom",
       "phone": "Téléphone",
+      "email": "E-mail (recommandé)",
       "message": "Message (optionnel)",
       "submit": "Envoyer la demande",
       "cancel": "Annuler",
       "close": "Fermer",
       "loading": "Envoi…",
-      "success": "Demande envoyée. Le secrétariat vous contactera après validation.",
+      "success": "Demande envoyée. Après acceptation, vous recevrez un e-mail et/ou un WhatsApp avec un lien pour créer votre mot de passe.",
       "error": "La demande n'a pas abouti. Réessayez."
     },
     "weekdays": {
@@ -889,7 +1056,12 @@
     "wallLede": "Les dons confirmés. Un don anonyme n'affiche ni nom ni montant.",
     "wallEmpty": "Aucun don confirmé pour le moment.",
     "anonymousDonor": "Donateur anonyme",
-    "loading": "Envoi…"
+    "loading": "Envoi…",
+    "returnSuccess": "Merci pour votre don ! Il apparaîtra sur le mur des donateurs dès la confirmation du paiement.",
+    "returnCancel": "Le paiement a été annulé. Vous pouvez réessayer quand vous voulez.",
+    "appDonateHint": "Les dons se font sur notre site. Le bouton ci-dessous l’ouvre dans votre navigateur.",
+    "appDonateCta": "Faire un don sur le site",
+    "paypalHint": "PayPal facture en euros : {amount} pour ce don (PayPal n’accepte pas le franc CFA)."
   },
   "enroll": {
     "infoTitle": "Le dossier",
@@ -1034,7 +1206,7 @@
   "aiSupport": {
     "title": "Babacar",
     "subtitle": "Assistant Jiloul Jadid",
-    "welcome": "Bonjour. Posez votre question sur les programmes, les horaires, les enseignants ou le centre. Je réponds uniquement avec les informations publiées sur le site.",
+    "welcome": "Bonjour. Posez votre question en français, en anglais ou en arabe sur le mouvement Jiloul Jadid, les sections, l’adhésion, les directs, les événements ou les coordonnées. Je réponds dans votre langue, uniquement avec les informations publiées sur le site.",
     "thinking": "Je consulte le site…",
     "error": "Je n’ai pas pu répondre pour le moment. Réessayez dans un instant.",
     "inputPlaceholder": "Écrivez votre message…",
@@ -1134,7 +1306,9 @@
     }
   },
   "promotions": {
-    "errors": { "loading": "Les promotions n'ont pas pu être chargées." },
+    "errors": {
+      "loading": "Les promotions n'ont pas pu être chargées."
+    },
     "empty": "Aucune promotion pour le moment.",
     "yourClasses": "Nos promotions",
     "count": "{count} promotions",
@@ -1189,7 +1363,9 @@
     }
   },
   "teachers": {
-    "errors": { "loading": "Les enseignants n'ont pas pu être chargés." },
+    "errors": {
+      "loading": "Les enseignants n'ont pas pu être chargés."
+    },
     "featured": "Enseignants mis en avant",
     "allTeachers": "Tous les enseignants",
     "noTeachers": "Aucun enseignant pour le moment.",
@@ -1222,7 +1398,9 @@
       "title": "Horaires de prière",
       "description": "Horaires de prière de la mosquée Jiloul Jadid à Dakar."
     },
-    "errors": { "loadingPrayerTimes": "Les horaires n'ont pas pu être chargés." },
+    "errors": {
+      "loadingPrayerTimes": "Les horaires n'ont pas pu être chargés."
+    },
     "prayerTimes": "Horaires de prière",
     "nextPrayer": "Prochaine prière",
     "inMinutes": "Dans {minutes} minutes",
@@ -1350,7 +1528,9 @@
       "partnersTitle": "Partenaires",
       "communiqueLabel": "Communiqué"
     },
-    "prayers": { "lede": "Les cinq prières du jour, et l'iqama annoncée pour la mosquée." },
+    "prayers": {
+      "lede": "Les cinq prières du jour, et l'iqama annoncée pour la mosquée."
+    },
     "programs": {
       "eyebrow": "Parcours",
       "title": "Programmes",
@@ -1577,9 +1757,9 @@
     "library": {
       "eyebrow": "Ouvrages",
       "title": "Bibliothèque",
-      "lede": "La bibliothèque accueille les ouvrages du centre — voie Baye Niasse et classiques sunnites — pour lire, écouter et transmettre.",
+      "lede": "La bibliothèque accueille les ouvrages du mouvement — voie Baye Niasse et classiques sunnites — pour lire, écouter et transmettre.",
       "points": [
-        "Livres, cours et documents du centre.",
+        "Livres, cours et documents du mouvement.",
         "Chaque pièce indique son auteur et son sujet.",
         "La consultation suit les droits déposés."
       ]
@@ -1587,11 +1767,11 @@
     "media": {
       "eyebrow": "Galerie",
       "title": "Médiathèque",
-      "lede": "Photos et vidéos des événements du mouvement : filtrez par type et recherchez par nom d'événement.",
+      "lede": "Photos, vidéos et playlists YouTube des événements du mouvement : filtrez par type et recherchez par nom d'événement.",
       "points": [
         "Photos et vidéos publiques du mouvement.",
-        "Filtrez par photos ou vidéos.",
-        "Recherchez par nom d'événement."
+        "Playlists YouTube du mouvement.",
+        "Filtrez par photos, vidéos ou playlists."
       ],
       "empty": "Aucun média publié pour le moment.",
       "noMatch": "Aucun média pour cette recherche.",

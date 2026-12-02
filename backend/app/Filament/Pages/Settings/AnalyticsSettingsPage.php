@@ -6,9 +6,9 @@ namespace App\Filament\Pages\Settings;
 
 class AnalyticsSettingsPage extends SettingsSectionPage
 {
-    protected static ?string $navigationLabel = 'Google Analytics';
+    protected static ?string $navigationLabel = 'Plausible';
 
-    protected static ?string $title = 'Google Analytics';
+    protected static ?string $title = 'Plausible';
 
     protected static ?string $slug = 'parametres/analytics';
 

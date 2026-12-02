@@ -20,9 +20,14 @@ class DahiraServiceProvider extends ServiceProvider
                 return;
             }
 
-            // Sections du mouvement (ex-dahiras).
+            // Sections du mouvement : bureau + cotisations.
             $panel->resources([
                 \Modules\Dahira\Filament\Resources\DahiraGroupResource::class,
+                \Modules\Dahira\Filament\Resources\JoinRequestResource::class,
+                \Modules\Dahira\Filament\Resources\MeetingResource::class,
+                \Modules\Dahira\Filament\Resources\ContributionPlanResource::class,
+                \Modules\Dahira\Filament\Resources\ContributionScheduleResource::class,
+                \Modules\Dahira\Filament\Resources\TreasuryEntryResource::class,
             ]);
         });
     }

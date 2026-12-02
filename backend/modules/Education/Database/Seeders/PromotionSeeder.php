@@ -13,7 +13,7 @@ class PromotionSeeder extends Seeder
 {
     public function run(): void
     {
-        $organizationId = Organization::query()->where('slug', 'nujum-al-huda')->value('id');
+        $organizationId = Organization::query()->where('slug', 'jiloul-jadid')->value('id');
 
         if (! $organizationId) {
             $this->command?->warn('Organisation introuvable. PromotionSeeder ignoré.');

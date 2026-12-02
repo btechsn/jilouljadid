@@ -147,7 +147,7 @@
 
     <div style="position: fixed; bottom: 1cm; left: 0; right: 0; text-align: center; font-size: 9px; color: #999;">
         <p>Jiloul Jadid — Dakar, Sénégal</p>
-        <p>www.nujumalhuda.com • Jilouljadid1@gmail.com</p>
+        <p>www.jilouljadid.com • Jilouljadid1@gmail.com</p>
     </div>
 </body>
 </html>

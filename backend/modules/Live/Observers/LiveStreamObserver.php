@@ -3,6 +3,7 @@
 namespace Modules\Live\Observers;
 
 use Modules\Live\Models\LiveStream;
+use Modules\Live\Services\LiveStreamPushNotifier;
 use Modules\Live\Services\MediaMtxService;
 
 class LiveStreamObserver
@@ -27,6 +28,11 @@ class LiveStreamObserver
         }
     }
 
+    public function created(LiveStream $stream): void
+    {
+        $this->dispatchPush($stream);
+    }
+
     public function updated(LiveStream $stream): void
     {
         // Update peak viewers when stream is live
@@ -36,11 +42,30 @@ class LiveStreamObserver
                 $stream->updateQuietly(['peak_viewers' => $currentViewers]);
             }
         }
+
+        if ($stream->wasChanged('status')) {
+            $this->dispatchPush($stream);
+        }
     }
 
     public function deleted(LiveStream $stream): void
     {
         // Clean up associated resources
         // Sessions, chat messages, etc. will cascade delete via foreign keys
+    }
+
+    private function dispatchPush(LiveStream $stream): void
+    {
+        $notifier = app(LiveStreamPushNotifier::class);
+
+        if ($stream->status === 'live') {
+            $notifier->notifyWentLive($stream);
+
+            return;
+        }
+
+        if ($stream->status === 'scheduled') {
+            $notifier->notifyScheduled($stream);
+        }
     }
 }

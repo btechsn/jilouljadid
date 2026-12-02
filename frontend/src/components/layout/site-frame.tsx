@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
@@ -173,32 +172,37 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
               </div>
               <AccountMenu hrefOf={hrefOf} mobile onNavigate={() => setOpen(false)} />
               <ul className="flex flex-col gap-2">
-                {PLATFORM_NAV.map((group) => (
-                  <li key={group.id} className="space-y-2">
-                    <Link
-                      href={hrefOf(group.href)}
-                      onClick={() => setOpen(false)}
-                      className="block rounded-full bg-gold-300 px-4 py-2.5 text-center text-small font-semibold text-neutral-900"
-                    >
-                      {t(`groups.${group.id}`)}
-                    </Link>
-                    {group.items.length > 1 ? (
-                      <ul className="flex flex-col gap-2 px-2">
-                        {group.items.map((item) => (
-                          <li key={item.href}>
-                            <Link
-                              href={hrefOf(item.href)}
-                              onClick={() => setOpen(false)}
-                              className="block rounded-full bg-gold-300 px-4 py-2.5 text-center text-small font-semibold text-neutral-900"
-                            >
-                              {t(`items.${item.key}`)}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </li>
-                ))}
+                {PLATFORM_NAV.map((group) => {
+                  // Sous-liens distincts du groupe (évite Événements / Médiathèque en double).
+                  const childItems = group.items.filter((item) => item.href !== group.href);
+
+                  return (
+                    <li key={group.id} className="space-y-2">
+                      <Link
+                        href={hrefOf(group.href)}
+                        onClick={() => setOpen(false)}
+                        className="block rounded-full bg-gold-300 px-4 py-2.5 text-center text-small font-semibold text-neutral-900"
+                      >
+                        {t(`groups.${group.id}`)}
+                      </Link>
+                      {childItems.length > 0 ? (
+                        <ul className="flex flex-col gap-2 px-2">
+                          {childItems.map((item) => (
+                            <li key={item.href}>
+                              <Link
+                                href={hrefOf(item.href)}
+                                onClick={() => setOpen(false)}
+                                className="block rounded-full bg-gold-300 px-4 py-2.5 text-center text-small font-semibold text-neutral-900"
+                              >
+                                {t(`items.${item.key}`)}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </nav>
@@ -212,8 +216,6 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       </div>
 
       <AiSupportFab />
-
-      <SiteAnalytics domain={settings.plausibleDomain} pathname={pathname} />
 
       <footer className="bg-brand-950 text-white">
         <div className="nh-container grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -278,29 +280,6 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
     </div>
-  );
-}
-
-/**
- * Cahier des charges §8.3 point 3 : aucune donnée de mineur dans les
- * analytics. Le script ne se charge pas tant que l'identité n'est pas
- * connue, jamais pour un élève mineur, et jamais sur les pages de compte
- * (profil, enfants, jeton de réinitialisation). La vue envoyée ne contient
- * ni requête d'URL, ni titre de page, ni identifiant utilisateur.
- */
-function SiteAnalytics({ domain, pathname }: { domain: string; pathname: string }) {
-  const { user, loading } = useAuth();
-
-  if (!domain || loading || user?.is_minor || /\/(compte|reinitialiser)(\/|$)/.test(pathname)) {
-    return null;
-  }
-
-  return (
-    <Script
-      src="https://plausible.io/js/script.js"
-      strategy="afterInteractive"
-      data-domain={domain}
-    />
   );
 }
 
@@ -419,7 +398,10 @@ function AccountMenu({
           <li>
             <button
               type="button"
-              onClick={() => logout()}
+              onClick={() => {
+                setOpen(false);
+                void logout();
+              }}
               className="block w-full rounded-full border border-line bg-surface px-4 py-2.5 text-center text-small font-semibold text-content transition hover:border-gold-300"
             >
               {t("logout")}

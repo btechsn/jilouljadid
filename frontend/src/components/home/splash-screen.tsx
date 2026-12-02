@@ -7,7 +7,7 @@ import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { serverApiFetch } from "@/lib/server-api";
 
 const DOORS = [
-  { href: "a-propos", key: "about", tone: "solid" },
+  { href: "accueil", key: "about", tone: "solid" },
   { href: "evenements", key: "events", tone: "gold" },
   { href: "communaute", key: "community", tone: "white" },
   { href: "mediatheque", key: "media", tone: "white" },

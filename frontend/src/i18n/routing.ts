@@ -10,6 +10,8 @@ export const routing = defineRouting({
   localePrefix: "always",
   pathnames: {
     "/": "/",
+    "/accueil": "/accueil",
+    "/a-propos": "/a-propos",
     "/contact": {
       fr: "/contact",
       en: "/contact",
@@ -25,6 +27,14 @@ export const routing = defineRouting({
     "/communaute/discussions": "/communaute/discussions",
     "/communaute/[id]": "/communaute/[id]",
     "/soutien": "/soutien",
+    "/carte-membre": "/carte-membre",
+    "/confidentialite": "/confidentialite",
+    "/suppression-compte": "/suppression-compte",
+    "/mediatheque": "/mediatheque",
+    "/mediatheque/bibliotheque": "/mediatheque/bibliotheque",
+    "/mediatheque/bibliotheque/[slug]": "/mediatheque/bibliotheque/[slug]",
+    "/rejoindre": "/rejoindre",
+    "/imam-day": "/imam-day",
     "/compte/connexion": "/compte/connexion",
     "/compte/inscription": "/compte/inscription",
     "/compte/mot-de-passe-oublie": "/compte/mot-de-passe-oublie",

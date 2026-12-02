@@ -127,9 +127,11 @@ class ApiClient {
   }
 
   async logout() {
-    const response = await this.post('/auth/logout', {});
-    this.setToken(null);
-    return response;
+    try {
+      return await this.post('/auth/logout', {});
+    } finally {
+      this.setToken(null);
+    }
   }
 
   async getUser() {
@@ -137,12 +139,63 @@ class ApiClient {
   }
 
   async updateProfile(data: {
-    first_name: string;
-    last_name: string;
+    first_name?: string;
+    last_name?: string;
     phone?: string | null;
     locale: string;
+    email?: string;
+    birth_date?: string | null;
+    birth_place?: string | null;
+    card_fonction?: string | null;
+    card_country?: string | null;
   }) {
     return this.put('/auth/profile', data);
+  }
+
+  async updateAvatar(file: File) {
+    const form = new FormData();
+    form.append("avatar", file);
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      "Accept-Language":
+        typeof window !== "undefined" ? localStorage.getItem("locale") || "fr" : "fr",
+    };
+    if (this.token) {
+      headers.Authorization = `Bearer ${this.token}`;
+    }
+    const response = await fetch(`${this.baseUrl}/auth/avatar`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+    const data: ApiResponse = await response.json();
+    if (!response.ok) {
+      const error = new Error(data.message || "Une erreur est survenue") as Error & {
+        data?: ApiResponse;
+        status?: number;
+      };
+      error.data = data;
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  async changePassword(data: {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+  }) {
+    return this.put("/auth/password", data);
+  }
+
+  async deleteAccount(password: string) {
+    const response = await this.request("/auth/account", {
+      method: "DELETE",
+      body: JSON.stringify({ password }),
+    });
+    this.setToken(null);
+    return response;
   }
 
   async getMyDahiraGroups() {

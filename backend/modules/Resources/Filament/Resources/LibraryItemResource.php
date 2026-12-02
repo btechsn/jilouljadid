@@ -32,10 +32,17 @@ class LibraryItemResource extends Resource
     {
         return $form->schema([
             Forms\Components\TextInput::make('slug')->label('Identifiant')->required()->unique(ignoreRecord: true),
-            Forms\Components\TextInput::make('title_i18n.fr')->label('Titre (français)')->required(),
-            Forms\Components\TextInput::make('title_i18n.en')->label('Titre (anglais)'),
-            Forms\Components\TextInput::make('title_i18n.ar')->label('Titre (arabe)'),
-            Forms\Components\Textarea::make('description_i18n.fr')->label('Description (français)'),
+            Forms\Components\Section::make('Traductions')
+                ->description('Renseignez chaque langue pour éviter le bandeau « traduction non disponible » sur le site.')
+                ->schema([
+                    Forms\Components\TextInput::make('title_i18n.fr')->label('Titre (français)')->required(),
+                    Forms\Components\TextInput::make('title_i18n.en')->label('Titre (anglais)'),
+                    Forms\Components\TextInput::make('title_i18n.ar')->label('Titre (arabe)'),
+                    Forms\Components\Textarea::make('description_i18n.fr')->label('Description (français)')->rows(3),
+                    Forms\Components\Textarea::make('description_i18n.en')->label('Description (anglais)')->rows(3),
+                    Forms\Components\Textarea::make('description_i18n.ar')->label('Description (arabe)')->rows(3),
+                ])
+                ->columns(1),
             Forms\Components\FileUpload::make('cover_path')
                 ->label('Image de couverture')
                 ->disk('public')
@@ -72,12 +79,12 @@ class LibraryItemResource extends Resource
                         'audio/webm',
                     ]
                     : ['application/pdf'])
-                ->maxSize(102400)
+                ->maxSize(524288)
                 ->downloadable()
                 ->openable()
                 ->helperText(fn (Get $get): string => $get('kind') === 'audio'
-                    ? 'MP3, M4A, WAV ou OGG, 100 Mo maximum. Inutile si vous collez un lien.'
-                    : 'PDF, 100 Mo maximum. Inutile si vous collez un lien.'),
+                    ? 'MP3, M4A, WAV ou OGG, 512 Mo maximum. Inutile si vous collez un lien externe.'
+                    : 'PDF, 512 Mo maximum via le BO. Au-delà : déposez dans /var/www/jilouljadid/inbox/library puis lancez resources:import-library-pdfs.'),
             Forms\Components\TextInput::make('external_url')
                 ->label('Lien externe')
                 ->url()

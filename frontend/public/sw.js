@@ -1,6 +1,6 @@
-const SHELL = "jj-shell-v3";
-const PAGES = "jj-pages-v3";
-const LESSONS = "jj-lessons-v3";
+const SHELL = "jj-shell-v4";
+const PAGES = "jj-pages-v4";
+const LESSONS = "jj-lessons-v4";
 const PRECACHE = ["/offline.html", "/manifest.json", "/brand/logo.jpeg"];
 const PAGE_LIMIT = 40;
 

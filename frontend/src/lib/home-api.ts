@@ -18,9 +18,21 @@ function formatEventEyebrow(startAt: string, locale: string): string {
   }
 }
 
+function slideRank(order?: number): number {
+  const n = order ?? 0;
+  return n > 0 ? n : Number.MAX_SAFE_INTEGER;
+}
+
 export function featuredEventSlides(events: EventCard[], locale: string): BannerSlide[] {
+  // Les événements « mis en avant » restent dans le slide même s’ils sont terminés.
   return events
-    .filter((event) => event.featured && !event.isFinished)
+    .filter((event) => event.featured)
+    .slice()
+    .sort(
+      (a, b) =>
+        slideRank(a.sortOrder) - slideRank(b.sortOrder) ||
+        (a.startAt || "").localeCompare(b.startAt || ""),
+    )
     .map((event) => ({
       eyebrow: formatEventEyebrow(event.startAt, locale),
       title: event.title,
@@ -51,11 +63,18 @@ export async function loadHomeTestimonials(locale: string): Promise<TestimonialC
   });
 
   const rows = Array.isArray(body?.data) ? body.data : [];
+  const pick = (i18n: Record<string, string> | undefined, key: string) => {
+    const value = (i18n?.[key] || "").trim();
+    return value || "";
+  };
   return rows.map((row) => {
+    const i18n = row.content_i18n || {};
     const content =
-      row.content_i18n?.[locale] ||
-      row.content_i18n?.fr ||
-      Object.values(row.content_i18n || {})[0] ||
+      pick(i18n, locale) ||
+      pick(i18n, "fr") ||
+      pick(i18n, "en") ||
+      pick(i18n, "ar") ||
+      Object.values(i18n).map((v) => String(v || "").trim()).find(Boolean) ||
       "";
     return {
       id: row.id,

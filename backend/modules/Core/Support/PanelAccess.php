@@ -7,8 +7,9 @@ namespace Modules\Core\Support;
 use Modules\Core\Models\User;
 
 /**
- * Visibilité du panneau d'administration selon le rôle.
- * L'administrateur général voit tout. Les autres ne voient que leur périmètre.
+ * Accès admin Jiloul Jadid — aligné sur les menus réellement exposés :
+ * Administration · Événements · Direct · Réseaux · Communauté · Sections ·
+ * Ressources · Annonces · Pages · Paramètres.
  */
 final class PanelAccess
 {
@@ -25,24 +26,43 @@ final class PanelAccess
         }
 
         $allowed = match ($section) {
-            'education' => ['director', 'secretary', 'academic_admin'],
-            'academics' => ['director', 'teacher', 'academic_admin'],
-            'zawiya' => ['director', 'secretary'],
-            'live' => ['director', 'teacher'],
-            'live_setup' => ['director'],
-            'social' => ['director', 'secretary'],
-            'news' => ['director', 'secretary'],
-            'community' => ['director', 'secretary'],
-            'dahira_office' => ['director', 'secretary', 'dahira_muqaddam', 'dahira_secretary'],
-            'dahira_money' => ['director', 'dahira_muqaddam', 'dahira_treasurer'],
-            'resources' => ['director', 'teacher', 'academic_admin'],
-            'compliance' => ['director'],
-            'pages' => ['director', 'secretary'],
-            'settings_public' => ['director', 'secretary'],
-            'settings_editorial' => ['director'],
-            'newsletter' => ['director', 'secretary'],
-            'dashboard_money' => ['director'],
-            'dashboard_activity' => ['director', 'secretary', 'teacher', 'academic_admin'],
+            // Tableau de bord
+            'dashboard_activity' => ['coordinator', 'secretary', 'media', 'section_lead'],
+            'dashboard_money' => ['coordinator', 'section_lead', 'section_treasurer'],
+
+            // Événements (Imam Day, rencontres…)
+            'events' => ['coordinator', 'secretary', 'media'],
+
+            // Direct + réseaux
+            'live' => ['coordinator', 'media'],
+            'live_setup' => ['coordinator', 'media'],
+            'social' => ['coordinator', 'media'],
+
+            // Communauté (messages, galerie, FAQ, dons, partenaires…)
+            'community' => ['coordinator', 'secretary', 'media'],
+
+            // Sections régionales
+            'dahira_office' => ['coordinator', 'secretary', 'section_lead', 'section_secretary'],
+            'dahira_money' => ['coordinator', 'section_lead', 'section_treasurer'],
+
+            // Bibliothèque / médiathèque admin
+            'resources' => ['coordinator', 'media'],
+
+            // Annonces bandeau
+            'news' => ['coordinator', 'secretary', 'media'],
+
+            // Pages du site + réglages
+            'pages' => ['coordinator', 'secretary', 'media'],
+            'settings_public' => ['coordinator', 'secretary'],
+            'settings_editorial' => ['coordinator', 'media'],
+            'newsletter' => ['coordinator', 'secretary', 'media'],
+
+            // Modules hérités non exposés dans le menu JJ (au cas où)
+            'education' => ['coordinator'],
+            'academics' => ['coordinator'],
+            'zawiya' => ['coordinator', 'secretary'], // alias events legacy
+            'compliance' => ['coordinator'],
+
             default => [],
         };
 
@@ -50,8 +70,8 @@ final class PanelAccess
     }
 
     /**
-     * Organisations dahira visibles.
-     * null : l'administration du centre voit toutes les demandes.
+     * Organisations de section visibles.
+     * null = coordination nationale (toutes les sections).
      *
      * @param  list<string>  $roles
      * @return list<string>|null
@@ -63,7 +83,7 @@ final class PanelAccess
             return [];
         }
 
-        if ($user->hasAnyRole(['admin', 'director', 'secretary'])) {
+        if ($user->hasAnyRole(['admin', 'coordinator', 'secretary'])) {
             return null;
         }
 

@@ -1,12 +1,12 @@
 /**
  * Carte du site public.
- * Accueil · Événements · Communauté · Médiathèque · Contact
+ * Accueil · Événements · Communauté · Médiathèque (galerie + bibliothèque) · Contact
  */
 export const PLATFORM_NAV = [
   {
     id: "about",
-    href: "/a-propos",
-    items: [{ href: "/a-propos", key: "about" }],
+    href: "/accueil",
+    items: [{ href: "/accueil", key: "about" }],
   },
   {
     id: "events",
@@ -24,7 +24,10 @@ export const PLATFORM_NAV = [
   {
     id: "media",
     href: "/mediatheque",
-    items: [{ href: "/mediatheque", key: "media" }],
+    items: [
+      { href: "/mediatheque", key: "media" },
+      { href: "/mediatheque/bibliotheque", key: "library" },
+    ],
   },
   {
     id: "contact",

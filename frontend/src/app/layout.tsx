@@ -10,6 +10,7 @@ import { ComfortControls } from "@/components/layout/comfort-controls";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { AuthProvider } from "@/hooks/useAuth";
+import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
 import { fontVariables } from "@/lib/fonts";
 import { LOCALE_DIRECTION, type Locale } from "@/i18n/routing";
 
@@ -53,6 +54,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} dir={dir} className={fontVariables} suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.json" />
+        {/* Privacy-friendly analytics by Plausible */}
+        <script async src="https://plausible.io/js/pa-vhCQJ6i4J9olOZd7YrU_9.js" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()",
+          }}
+        />
       </head>
       <body className="min-h-dvh bg-canvas font-sans text-content antialiased">
         <BootScripts />
@@ -67,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
+            <ImpersonationBanner />
             <Suspense fallback={null}>
               <NavigationProgress />
             </Suspense>

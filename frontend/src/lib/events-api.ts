@@ -20,6 +20,7 @@ type ApiEvent = {
   can_register?: boolean;
   requires_registration?: boolean;
   is_featured?: boolean;
+  sort_order?: number;
   status?: string;
 };
 
@@ -29,9 +30,15 @@ function pickLocalized(
   fallback = "",
 ): string {
   if (!value) return fallback;
-  if (typeof value === "string") return value;
-  const preferred = locale === "en" || locale === "ar" ? value[locale] : value.fr;
-  return (preferred || value.fr || Object.values(value)[0] || fallback).trim();
+  if (typeof value === "string") return value.trim() || fallback;
+  const order =
+    locale === "en" ? ["en", "fr", "ar"] : locale === "ar" ? ["ar", "fr", "en"] : ["fr", "en", "ar"];
+  for (const key of order) {
+    const text = (value[key] || "").trim();
+    if (text) return text;
+  }
+  const first = Object.values(value).map((item) => item.trim()).find(Boolean);
+  return first || fallback;
 }
 
 function stripHtml(html: string): string {
@@ -39,16 +46,26 @@ function stripHtml(html: string): string {
 }
 
 export function mapApiEvent(raw: ApiEvent, locale: string): EventCard {
+  // Toujours privilégier la locale de l’URL (fr/en/ar), pas title_localized
+  // qui suit Accept-Language du navigateur (souvent l’anglais).
+  const titleFromI18n = pickLocalized(
+    typeof raw.title === "object" ? raw.title : undefined,
+    locale,
+  );
   const title =
+    titleFromI18n ||
+    (typeof raw.title === "string" ? raw.title.trim() : "") ||
     raw.title_localized?.trim() ||
-    pickLocalized(typeof raw.title === "object" ? raw.title : undefined, locale, "Événement");
-  const html =
-    raw.description_html?.trim() ||
-    pickLocalized(typeof raw.description === "object" ? raw.description : undefined, locale);
+    "Événement";
+  const htmlFromI18n = pickLocalized(
+    typeof raw.description === "object" ? raw.description : undefined,
+    locale,
+  );
+  const html = htmlFromI18n || raw.description_html?.trim() || "";
   const description =
-    raw.description_localized?.trim() ||
     stripHtml(html) ||
-    pickLocalized(typeof raw.description === "object" ? raw.description : undefined, locale);
+    raw.description_localized?.trim() ||
+    "";
 
   const finished =
     raw.is_finished === true ||
@@ -76,12 +93,20 @@ export function mapApiEvent(raw: ApiEvent, locale: string): EventCard {
       return cover ? [cover] : undefined;
     })(),
     featured: raw.is_featured === true,
+    sortOrder: typeof raw.sort_order === "number" ? raw.sort_order : Number(raw.sort_order) || 0,
   };
+}
+
+function slideRank(order?: number): number {
+  const n = order ?? 0;
+  return n > 0 ? n : Number.MAX_SAFE_INTEGER;
 }
 
 function sortEvents(events: EventCard[]): EventCard[] {
   return [...events].sort((a, b) => {
     if (!!a.featured !== !!b.featured) return a.featured ? -1 : 1;
+    const rankDiff = slideRank(a.sortOrder) - slideRank(b.sortOrder);
+    if (rankDiff !== 0) return rankDiff;
     if (a.isFinished !== b.isFinished) return a.isFinished ? 1 : -1;
     return (a.startAt || "").localeCompare(b.startAt || "");
   });
@@ -120,6 +145,7 @@ export async function fetchEventsClient(locale: string): Promise<EventCard[] | n
       headers: {
         Accept: "application/json",
         "Accept-Language": locale,
+        "X-Locale": locale,
       },
       cache: "no-store",
     });
@@ -150,7 +176,11 @@ export async function loadEvent(locale: string, id: string): Promise<EventCard |
 export async function fetchEventClient(locale: string, id: string): Promise<EventCard | null> {
   try {
     const response = await fetch(`${clientApiBase()}/mosque/events/${encodeURIComponent(id)}`, {
-      headers: { Accept: "application/json", "Accept-Language": locale },
+      headers: {
+        Accept: "application/json",
+        "Accept-Language": locale,
+        "X-Locale": locale,
+      },
       cache: "no-store",
     });
     if (response.ok) {

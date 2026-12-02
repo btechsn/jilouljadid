@@ -38,10 +38,16 @@ class GalleryItemResource extends Resource
         return $form->schema([
             Forms\Components\Select::make('kind')
                 ->label('Type')
-                ->options(['photo' => 'Photo', 'video' => 'Vidéo'])
+                ->options([
+                    'photo' => 'Photo',
+                    'video' => 'Vidéo',
+                    'playlist' => 'Playlist YouTube',
+                ])
                 ->required()
                 ->live(),
-            Forms\Components\TextInput::make('event_name')->label('Événement')->required(),
+            Forms\Components\TextInput::make('event_name')
+                ->label(fn (Get $get): string => $get('kind') === 'playlist' ? 'Titre de la playlist' : 'Événement')
+                ->required(),
             Forms\Components\Select::make('student_id')
                 ->label('Élève identifiable sur ce média')
                 ->helperText('Facultatif. À renseigner seulement si un élève précis est reconnaissable : son consentement « photo en galerie » devient alors nécessaire pour publier.')
@@ -56,36 +62,62 @@ class GalleryItemResource extends Resource
                 ->disk('public')
                 ->directory('gallery')
                 ->visibility('public')
+                ->visible(fn (Get $get): bool => $get('kind') !== 'playlist')
                 ->acceptedFileTypes(fn (Get $get): array => $get('kind') === 'video'
                     ? ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime', 'video/x-m4v']
                     : ['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
                 ->maxSize(fn (Get $get): int => $get('kind') === 'video' ? 102400 : 10240)
-                ->required(fn (Get $get): bool => blank($get('media_url')))
+                ->required(fn (Get $get): bool => $get('kind') !== 'playlist' && blank($get('media_url')))
                 ->helperText(fn (Get $get): string => $get('kind') === 'video'
                     ? 'MP4, WEBM ou MOV, 100 Mo maximum. Inutile si vous collez un lien.'
                     : 'JPG, PNG, WEBP ou GIF, 10 Mo maximum. Inutile si vous collez un lien.'),
             Forms\Components\FileUpload::make('thumbnail_path')
-                ->label('Vignette')
+                ->label('Vignette (fichier)')
                 ->disk('public')
                 ->directory('gallery/thumbnails')
                 ->visibility('public')
                 ->image()
                 ->maxSize(5120)
-                ->helperText('Facultatif. Utile pour une vidéo, afin d’afficher une image sur la carte.'),
+                ->helperText('Facultatif. Prioritaire sur le lien vignette. Utile pour une vidéo ou une playlist.'),
             Forms\Components\TextInput::make('media_url')
-                ->label('Lien du média')
+                ->label(fn (Get $get): string => $get('kind') === 'playlist' ? 'Lien de la playlist YouTube' : 'Lien du média')
                 ->url()
-                ->maxLength(255)
-                ->required(fn (Get $get): bool => blank($get('media_path')))
-                ->helperText('Collez une adresse si vous ne téléversez pas de fichier. Le fichier est utilisé en priorité.'),
+                ->maxLength(2048)
+                ->required(fn (Get $get): bool => $get('kind') === 'playlist' || blank($get('media_path')))
+                ->helperText(fn (Get $get): string => $get('kind') === 'playlist'
+                    ? 'Exemple : https://www.youtube.com/playlist?list=PLxxxx'
+                    : 'Collez une adresse si vous ne téléversez pas de fichier. Le fichier est utilisé en priorité.'),
             Forms\Components\TextInput::make('thumbnail_url')
-                ->url()
-                ->maxLength(255)
                 ->label('Lien de la vignette')
-                ->helperText('Facultatif si vous téléversez une vignette.'),
-            Forms\Components\TextInput::make('caption_i18n.fr')->label('Légende (français)'),
-            Forms\Components\TextInput::make('caption_i18n.en')->label('Légende (anglais)'),
-            Forms\Components\TextInput::make('caption_i18n.ar')->label('Légende (arabe)'),
+                ->maxLength(2048)
+                ->nullable()
+                ->rule(static function () {
+                    return static function (string $attribute, mixed $value, \Closure $fail): void {
+                        if ($value === null || $value === '') {
+                            return;
+                        }
+                        $value = trim((string) $value);
+                        if (str_starts_with($value, '/')) {
+                            return;
+                        }
+                        if (filter_var($value, FILTER_VALIDATE_URL)) {
+                            return;
+                        }
+                        $fail('Le lien de vignette doit être une URL (https://…) ou un chemin local (/brand/…).');
+                    };
+                })
+                ->dehydrated(fn (?string $state): bool => filled(trim((string) $state)))
+                ->helperText('Facultatif. Laissez vide si vous uploadez une vignette fichier. Les chemins /brand/… sont acceptés.'),
+            Forms\Components\Textarea::make('caption_i18n.fr')
+                ->label('Description (français)')
+                ->rows(3)
+                ->columnSpanFull(),
+            Forms\Components\Textarea::make('caption_i18n.en')
+                ->label('Description (anglais)')
+                ->rows(2),
+            Forms\Components\Textarea::make('caption_i18n.ar')
+                ->label('Description (arabe)')
+                ->rows(2),
             Forms\Components\DatePicker::make('taken_on')->label('Date'),
             Forms\Components\Toggle::make('is_public')
                 ->label('Visible sur le site')
@@ -98,8 +130,32 @@ class GalleryItemResource extends Resource
      * associé au média et qu'il n'a pas de consentement « photo en
      * galerie » enregistré, la publication est refusée quoi qu'il arrive.
      */
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function sanitizeMediaFields(array $data): array
+    {
+        foreach (['thumbnail_url', 'media_url', 'thumbnail_path', 'media_path'] as $key) {
+            if (array_key_exists($key, $data) && is_string($data[$key]) && trim($data[$key]) === '') {
+                $data[$key] = null;
+            }
+        }
+
+        if (isset($data['thumbnail_url']) && is_string($data['thumbnail_url'])) {
+            $data['thumbnail_url'] = trim($data['thumbnail_url']);
+            if ($data['thumbnail_url'] === '') {
+                $data['thumbnail_url'] = null;
+            }
+        }
+
+        return $data;
+    }
+
     public static function enforceConsent(array $data): array
     {
+        $data = self::sanitizeMediaFields($data);
+
         if (!($data['is_public'] ?? false) || blank($data['student_id'] ?? null)) {
             return $data;
         }
@@ -152,7 +208,11 @@ class GalleryItemResource extends Resource
             Tables\Columns\TextColumn::make('kind')
                 ->label('Type')
                 ->badge()
-                ->formatStateUsing(fn (?string $state): string => $state === 'video' ? 'Vidéo' : 'Photo'),
+                ->formatStateUsing(fn (?string $state): string => match ($state) {
+                    'video' => 'Vidéo',
+                    'playlist' => 'Playlist',
+                    default => 'Photo',
+                }),
             Tables\Columns\TextColumn::make('event_name')->label('Événement')->searchable(),
             Tables\Columns\TextColumn::make('caption_i18n.fr')->label('Légende'),
             Tables\Columns\TextColumn::make('student.first_name')

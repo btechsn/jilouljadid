@@ -24,8 +24,19 @@ class Discussion extends Model
         return $this->hasMany(DiscussionMessage::class);
     }
 
+    public function participants(): HasMany
+    {
+        return $this->hasMany(DiscussionParticipant::class);
+    }
+
     public function author()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function isPrivate(): bool
+    {
+        return $this->discussable_type === PrivateThread::MORPH
+            || $this->discussable_type === 'dm';
     }
 }

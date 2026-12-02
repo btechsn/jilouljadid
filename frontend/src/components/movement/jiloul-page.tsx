@@ -9,7 +9,7 @@ type Block = { title: string; text: string; href?: string };
 type Copy = { eyebrow: string; title: string; lede: string; blocks: Block[] };
 
 const PAGES: Record<string, Record<Locale, Copy>> = {
-  "a-propos": {
+  "accueil": {
     fr: {
       eyebrow: "Accueil",
       title: "La Nouvelle Génération",

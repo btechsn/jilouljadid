@@ -26,12 +26,16 @@ class WebPushChannel implements NotificationChannelContract
         }
 
         $category = $this->category($notification->type);
-        $allowed = NotificationPreference::query()
+        $preference = NotificationPreference::query()
             ->where('user_id', $user->id)
             ->where('channel', NotificationChannel::PUSH)
             ->where('category', $category)
-            ->where('enabled', true)
-            ->exists();
+            ->first();
+        // Directs, chat, annonces : envoyer si l’app est installée, sauf refus explicite.
+        $defaultAllow = in_array($category, ['community', 'live', 'announcements'], true);
+        $allowed = $preference
+            ? (bool) $preference->enabled
+            : $defaultAllow;
         if (!$allowed) {
             return false;
         }
@@ -100,23 +104,20 @@ class WebPushChannel implements NotificationChannelContract
     private function category(string $type): string
     {
         $type = strtolower($type);
-        if (str_contains($type, 'announcement')) {
+        if (str_contains($type, 'announcement') || str_contains($type, 'event.')) {
             return 'announcements';
-        }
-        if (str_contains($type, 'prayer')) {
-            return 'prayers';
-        }
-        if (str_contains($type, 'hadith')) {
-            return 'hadith';
         }
         if (str_contains($type, 'live')) {
             return 'live';
         }
-        if (str_contains($type, 'contribution') || str_contains($type, 'dues')) {
+        if (str_contains($type, 'community') || str_contains($type, 'discussion') || str_contains($type, 'chat')) {
+            return 'community';
+        }
+        if (str_contains($type, 'contribution') || str_contains($type, 'dues') || str_contains($type, 'dahira')) {
             return 'contributions';
         }
 
-        return 'general';
+        return 'announcements';
     }
 
     public function isAvailableFor(User $user): bool

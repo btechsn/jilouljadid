@@ -37,7 +37,7 @@ export type SiteSettings = {
 };
 
 const USEFUL_LINKS: FooterLink[] = [
-  { href: "/a-propos", label: { fr: "Accueil", en: "Home", ar: "الرئيسية" } },
+  { href: "/accueil", label: { fr: "Accueil", en: "Home", ar: "الرئيسية" } },
   { href: "/evenements", label: { fr: "Événements", en: "Events", ar: "الفعاليات" } },
   { href: "/direct", label: { fr: "En direct", en: "Live", ar: "البث المباشر" } },
   { href: "/communaute", label: { fr: "Communauté", en: "Community", ar: "المجتمع" } },
@@ -47,7 +47,9 @@ const USEFUL_LINKS: FooterLink[] = [
 
 const OTHER_LINKS: FooterLink[] = [
   { href: "/rejoindre", label: { fr: "Rejoindre", en: "Join", ar: "الانضمام" } },
+  { href: "/carte-membre", label: { fr: "Obtenir ma carte de membre", en: "Get my membership card", ar: "احصل على بطاقة العضوية" } },
   { href: "/soutien", label: { fr: "Faire un don", en: "Donate", ar: "تبرّع" } },
+  { href: "/confidentialite", label: { fr: "Confidentialité", en: "Privacy", ar: "الخصوصية" } },
 ];
 
 export const SITE_SETTINGS_FALLBACK: SiteSettings = {
@@ -97,6 +99,11 @@ const PLACE_AR: Record<string, string> = {
   dakar: "دكار",
   "dakar, sénégal": "دكار، السنغال",
   "dakar, senegal": "دكار، السنغال",
+  "médina baye": "مدينة باي",
+  "medina baye": "مدينة باي",
+  "médina baye, kaolack": "مدينة باي، كاولاك",
+  "medina baye, kaolack": "مدينة باي، كاولاك",
+  kaolack: "كاولاك",
 };
 
 export function localizedPlace(value: string, locale: string): string {

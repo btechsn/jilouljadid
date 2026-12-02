@@ -3,12 +3,10 @@
 namespace Modules\Mosque;
 
 use Filament\Panel;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Modules\Core\Events\AssistantKnowledgeCollecting;
 use Modules\Core\Events\PublicSearchRunning;
-use Modules\Mosque\Console\Commands\NotifyPrayerTimesCommand;
 use Modules\Mosque\Listeners\CollectMosqueAssistantKnowledge;
 use Modules\Mosque\Listeners\SearchPublishedKhutbas;
 use Modules\Mosque\Services\HijriCalendarService;
@@ -28,21 +26,9 @@ class MosqueServiceProvider extends ServiceProvider
         
         // Register observers
         \Modules\Mosque\Models\PrayerTime::observe(\Modules\Mosque\Observers\PrayerTimeObserver::class);
-        
-        // Register commands
-        if ($this->app->runningInConsole()) {
-            $this->commands([
-                \Modules\Mosque\Console\Commands\NotifyUpcomingPrayerCommand::class,
-                NotifyPrayerTimesCommand::class,
-            ]);
-        }
+        \Modules\Mosque\Models\MosqueEvent::observe(\Modules\Mosque\Observers\MosqueEventObserver::class);
 
-        $this->app->booted(function (): void {
-            $this->app->make(Schedule::class)
-                ->command('mosque:notify-prayer-time')
-                ->everyMinute()
-                ->withoutOverlapping();
-        });
+        // Jiloul Jadid : pas de commandes / push « heure de prière ».
     }
 
     public function register(): void

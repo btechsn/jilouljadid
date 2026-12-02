@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
         $this->command->info('🌱 Seeding Jiloul Jadid...');
 
         $this->command->info('1️⃣  Organisation...');
-        $org = Organization::query()->firstOrNew(['slug' => 'nujum-al-huda']);
+        $org = Organization::query()->firstOrNew(['slug' => 'jiloul-jadid']);
         $org->type = OrganizationType::CENTER;
         $org->email = 'Jilouljadid1@gmail.com';
         $org->phone = '+221771234567';
@@ -31,11 +31,11 @@ class DatabaseSeeder extends Seeder
         ]);
         $org->save();
 
-        $this->command->info('2️⃣  Admin...');
-        $this->call(RoleAccountsSeeder::class);
+        $this->command->info('2️⃣  Rôles...');
+        $this->call(RolesSeeder::class);
 
-        $this->command->info('3️⃣  Événements (alignés site)...');
-        $this->call(\Modules\Mosque\Database\Seeders\EventSeeder::class);
+        $this->command->info('3️⃣  Admin...');
+        $this->call(RoleAccountsSeeder::class);
 
         $this->command->info('4️⃣  Annonces...');
         $this->call(\Modules\Announcements\Database\Seeders\AnnouncementSeeder::class);

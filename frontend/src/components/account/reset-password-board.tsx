@@ -17,7 +17,7 @@ export function ResetPasswordBoard() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const [identifier, setIdentifier] = useState("");
+  const [identifier, setIdentifier] = useState(searchParams.get("identifier") || "");
   const [token, setToken] = useState(searchParams.get("token") || "");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");

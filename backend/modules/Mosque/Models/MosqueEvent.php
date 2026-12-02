@@ -39,6 +39,7 @@ class MosqueEvent extends Model
         'youtube_url',
         'status',
         'is_featured',
+        'sort_order',
     ];
 
     protected $casts = [
@@ -52,6 +53,7 @@ class MosqueEvent extends Model
         'is_featured' => 'boolean',
         'capacity' => 'integer',
         'registered_count' => 'integer',
+        'sort_order' => 'integer',
     ];
 
     protected static function booted(): void
@@ -110,21 +112,23 @@ class MosqueEvent extends Model
                     ->orWhereNull('status');
             })
             ->orderByDesc('is_featured')
+            ->orderByRaw('CASE WHEN sort_order > 0 THEN sort_order ELSE 2147483647 END')
             ->orderBy('start_at');
     }
 
     /** Statut dérivé des dates (sauf annulé). */
     public function computeStatus(): string
     {
-        $now = now();
-        $start = $this->start_at;
-        $end = $this->end_at ?? $this->start_at?->copy()->addHours(3);
+        $tz = config('app.timezone') ?: 'Africa/Dakar';
+        $now = now($tz);
+        $start = $this->start_at?->copy()->timezone($tz);
+        $end = ($this->end_at ?? $this->start_at?->copy()->addHours(3))?->copy()->timezone($tz);
 
         if (! $start) {
             return 'upcoming';
         }
 
-        if ($end && $end->isPast()) {
+        if ($end && $end->lt($now)) {
             return 'completed';
         }
 

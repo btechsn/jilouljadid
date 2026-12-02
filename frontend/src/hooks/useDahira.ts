@@ -66,13 +66,43 @@ export function useDahiraBoard() {
 
 export async function requestJoinDahira(
   groupId: string,
-  payload: { first_name: string; last_name: string; phone: string; message?: string },
+  payload: { first_name: string; last_name: string; phone: string; email?: string; message?: string },
 ): Promise<{ status?: string; message?: string; id?: string } | null> {
-  const body = await fetchApiJson(`/dahira/groups/${encodeURIComponent(groupId)}/join-requests`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!body || typeof body !== 'object') return null;
-  return body as { status?: string; message?: string; id?: string };
+  const path = `/dahira/groups/${encodeURIComponent(groupId)}/join-requests`;
+  const apiBases = [
+    process.env.NEXT_PUBLIC_API_URL,
+    typeof window !== 'undefined' ? `${window.location.origin}/api/v1` : null,
+    'http://127.0.0.1:8000/api/v1',
+  ].filter((base): base is string => Boolean(base));
+
+  for (const base of apiBases) {
+    try {
+      const response = await fetch(`${base}${path}`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+        cache: 'no-store',
+      });
+      const data = (await response.json().catch(() => null)) as {
+        status?: string;
+        message?: string;
+        id?: string;
+      } | null;
+      // 201 créé, ou 422 déjà en attente = succès métier
+      if (response.ok || response.status === 422) {
+        if (data && typeof data === 'object') {
+          return { ...data, status: data.status || 'pending' };
+        }
+        if (response.ok || response.status === 422) {
+          return { status: 'pending' };
+        }
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
 }

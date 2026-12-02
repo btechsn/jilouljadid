@@ -55,7 +55,7 @@ class DahiraController extends Controller
     public function join(Request $request, string $id)
     {
         $group = DahiraGroup::findOrFail($id);
-        $role = Role::where('name', 'dahira_member')->firstOrFail();
+        $role = Role::where('name', 'section_member')->firstOrFail();
 
         $membership = Membership::firstOrCreate(
             [

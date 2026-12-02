@@ -21,11 +21,19 @@ class EventController extends Controller
             ->limit(100)
             ->get()
             ->each(fn (MosqueEvent $event) => $event->syncStatusFromDates())
-            ->sortBy([
-                ['is_featured', 'desc'],
-                fn (MosqueEvent $event) => $event->isFinished() ? 1 : 0,
-                ['start_at', 'asc'],
-            ])
+            ->sortBy(function (MosqueEvent $event): string {
+                $rank = ((int) $event->sort_order) > 0
+                    ? (int) $event->sort_order
+                    : 999999;
+
+                return sprintf(
+                    '%d-%010d-%d-%s',
+                    $event->is_featured ? 0 : 1,
+                    $rank,
+                    $event->isFinished() ? 1 : 0,
+                    $event->start_at?->format('YmdHis') ?? '99999999999999',
+                );
+            })
             ->values();
 
         return response()->json([
@@ -64,7 +72,7 @@ class EventController extends Controller
         $phone = trim((string) $request->phone);
         $participantName = trim($firstName.' '.$lastName);
         $digits = preg_replace('/\D+/', '', $phone) ?: '000000';
-        $participantEmail = 'phone.'.$digits.'@events.nujumalhuda.local';
+        $participantEmail = 'phone.'.$digits.'@events.jilouljadid.local';
 
         $existingRegistration = EventRegistration::where('event_id', $event->id)
             ->where('participant_phone', $phone)

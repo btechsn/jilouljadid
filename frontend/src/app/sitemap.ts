@@ -4,13 +4,17 @@ const LOCALES = ["fr", "en", "ar"] as const;
 
 const PATHS = [
   "",
-  "/a-propos",
+  "/accueil",
   "/evenements",
   "/direct",
   "/communaute",
   "/mediatheque",
+  "/mediatheque/bibliotheque",
   "/contact",
   "/soutien",
+  "/carte-membre",
+  "/confidentialite",
+  "/suppression-compte",
   "/rejoindre",
   "/imam-day",
 ];

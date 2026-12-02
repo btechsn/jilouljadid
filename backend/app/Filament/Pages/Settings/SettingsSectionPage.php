@@ -10,6 +10,7 @@ use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\View;
@@ -159,6 +160,26 @@ abstract class SettingsSectionPage extends Page implements HasForms
                 continue;
             }
 
+            if ($key === 'paytech.env') {
+                $fields[] = Select::make($key)
+                    ->label($field['label'])
+                    ->options(['prod' => 'Production (paiements réels)', 'test' => 'Test (débit de 100 à 150 FCFA)'])
+                    ->default('prod')
+                    ->selectablePlaceholder(false);
+
+                continue;
+            }
+
+            if ($key === 'paypal.mode') {
+                $fields[] = Select::make($key)
+                    ->label($field['label'])
+                    ->options(['sandbox' => 'Sandbox (test, sans argent réel)', 'live' => 'Live (paiements réels)'])
+                    ->default('sandbox')
+                    ->selectablePlaceholder(false);
+
+                continue;
+            }
+
             $component = $field['type'] === 'text'
                 ? Textarea::make($key)->rows(3)
                 : TextInput::make($key);
@@ -184,11 +205,11 @@ abstract class SettingsSectionPage extends Page implements HasForms
                     ->password()
                     ->revealable()
                     ->dehydrated(fn ($state): bool => filled($state))
-                    ->helperText(
-                        SiteSettings::hasSecret($key)
-                            ? 'Une clé est enregistrée. Laissez vide pour la conserver.'
-                            : 'Aucune clé enregistrée.',
-                    );
+                    ->helperText(match (true) {
+                        ! SiteSettings::hasSecret($key) => 'Aucune clé enregistrée.',
+                        $field['revealable'] => 'Clé enregistrée. Cliquez sur l’œil pour l’afficher ou la masquer.',
+                        default => 'Une clé est enregistrée. Laissez vide pour la conserver.',
+                    });
             }
 
             if ($field['span'] === 'full') {

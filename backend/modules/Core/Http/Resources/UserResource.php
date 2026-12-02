@@ -29,6 +29,14 @@ class UserResource extends JsonResource
             'locale' => $this->locale,
             'timezone' => $this->timezone,
             'avatar' => $this->avatar,
+            'avatar_url' => $this->avatarPublicUrl(),
+            'membership_card_enabled' => (bool) $this->membership_card_enabled,
+            'membership_number' => $this->membership_number,
+            'birth_date' => $this->birth_date?->format('Y-m-d'),
+            'birth_place' => $this->birth_place,
+            'card_fonction' => $this->card_fonction,
+            'card_country' => $this->card_country ?: 'SN',
+            'card_joined_at' => $this->card_joined_at?->format('Y-m-d'),
             'email_verified_at' => $this->email_verified_at?->toISOString(),
             'phone_verified_at' => $this->phone_verified_at?->toISOString(),
             'last_login_at' => $this->last_login_at?->toISOString(),
@@ -37,7 +45,7 @@ class UserResource extends JsonResource
             // Rôles, utilisés côté portail pour filtrer le menu et le tableau de bord.
             'is_staff' => $this->isStaff(),
             'is_teacher' => DB::table('teachers')->where('id', $this->id)->whereNull('deleted_at')->exists()
-                || $this->memberships()->where('status', 'active')->whereHas('role', fn ($query) => $query->where('name', 'teacher'))->exists(),
+                || $this->memberships()->where('status', 'active')->whereHas('role', fn ($query) => $query->whereIn('name', ['media', 'coordinator']))->exists(),
             'is_guardian' => $this->wards()->exists(),
             'is_minor' => $this->isMinorCandidate(),
             'is_dahira_member' => $activeDahiraMemberships->isNotEmpty(),

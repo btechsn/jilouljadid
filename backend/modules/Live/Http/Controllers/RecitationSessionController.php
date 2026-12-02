@@ -102,7 +102,7 @@ class RecitationSessionController extends Controller
     {
         $user = $request->user();
         $isTeacher = DB::table('teachers')->where('id', $user->id)->whereNull('deleted_at')->exists()
-            || $user->memberships()->where('status', 'active')->whereHas('role', fn ($query) => $query->where('name', 'teacher'))->exists();
+            || $user->memberships()->where('status', 'active')->whereHas('role', fn ($query) => $query->whereIn('name', ['media', 'coordinator']))->exists();
 
         if (! $isTeacher) {
             abort(403, 'Réservé aux enseignants.');

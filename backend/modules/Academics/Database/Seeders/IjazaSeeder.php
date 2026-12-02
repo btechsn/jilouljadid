@@ -12,7 +12,7 @@ class IjazaSeeder extends Seeder
     {
         $samples = [
             [
-                'teacher_email' => 'a.diop@nujumalhuda.com',
+                'teacher_email' => 'a.diop@jilouljadid.com',
                 'student_email' => 'khady.ba@example.com',
                 'scope' => [
                     'fr' => 'Récitation du Coran selon la lecture de Hafs ʿan ʿĀsim',
@@ -27,7 +27,7 @@ class IjazaSeeder extends Seeder
                 'days_ago' => 90,
             ],
             [
-                'teacher_email' => 'o.seck@nujumalhuda.com',
+                'teacher_email' => 'o.seck@jilouljadid.com',
                 'student_email' => 'ibrahima.fall@example.com',
                 'scope' => [
                     'fr' => 'Tajwid — règles de base et application en récitation',
@@ -42,7 +42,7 @@ class IjazaSeeder extends Seeder
                 'days_ago' => 45,
             ],
             [
-                'teacher_email' => 's.mbacke@nujumalhuda.com',
+                'teacher_email' => 's.mbacke@jilouljadid.com',
                 'student_email' => 'fatou.ndiaye@example.com',
                 'scope' => [
                     'fr' => 'Mémorisation — Juz Amma et sourates courantes',
@@ -57,7 +57,7 @@ class IjazaSeeder extends Seeder
                 'days_ago' => 20,
             ],
             [
-                'teacher_email' => 'a.ndiaye@nujumalhuda.com',
+                'teacher_email' => 'a.ndiaye@jilouljadid.com',
                 'student_email' => 'moussa.sarr@example.com',
                 'scope' => [
                     'fr' => 'Arabe — lecture et compréhension des textes fondamentaux',

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Modules\Community\Models\Sponsorship;
 use Modules\Core\Models\User;
@@ -22,6 +24,8 @@ use Modules\Community\Models\SmsDigestSubscriber;
 use Modules\Community\Models\Testimonial;
 use Modules\Core\Support\ContributionDesk;
 use Modules\Core\Support\EditorialText;
+use Modules\Core\Support\SiteSettings;
+use Throwable;
 
 class CommunityController extends Controller
 {
@@ -164,7 +168,11 @@ class CommunityController extends Controller
 
         $items = GalleryItem::query()
             ->where('is_public', true)
-            ->when(in_array($kind, ['photo', 'video'], true), fn ($query) => $query->where('kind', $kind))
+            ->when(
+                in_array($kind, ['photo', 'video', 'playlist'], true),
+                fn ($query) => $query->where('kind', $kind),
+                fn ($query) => $query->whereIn('kind', ['photo', 'video']),
+            )
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.$q.'%';
                 $query->where(function ($inner) use ($like) {
@@ -393,9 +401,50 @@ class CommunityController extends Controller
             'status' => 'new',
         ]);
 
+        $this->notifyContactInbox($message);
+
         return response()->json([
             'id' => $message->id,
             'message' => 'Message reçu.',
         ], 201);
+    }
+
+    private function notifyContactInbox(ContactMessage $message): void
+    {
+        SiteSettings::apply();
+
+        $to = trim((string) SiteSettings::value('site.email', 'support@jilouljadid.com'));
+        if ($to === '' || ! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            $to = 'support@jilouljadid.com';
+        }
+
+        $name = $message->fullName();
+        $body = implode("\n", [
+            'Nouveau message depuis le formulaire Contact.',
+            '',
+            'Nom : '.($name !== '' ? $name : '—'),
+            'Email : '.($message->email ?: '—'),
+            'Téléphone : '.($message->phone ?: '—'),
+            'Sujet : '.$message->subject,
+            '',
+            $message->message,
+            '',
+            '—',
+            'Visible aussi dans l’administration : Communauté → Messages contact.',
+        ]);
+
+        try {
+            Mail::raw($body, function ($mail) use ($message, $to, $name): void {
+                $mail->to($to)->subject('[Contact] '.$message->subject);
+                if (filled($message->email)) {
+                    $mail->replyTo($message->email, $name !== '' ? $name : null);
+                }
+            });
+        } catch (Throwable $error) {
+            Log::warning('contact.notify_failed', [
+                'message_id' => $message->id,
+                'error' => $error->getMessage(),
+            ]);
+        }
     }
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { MembershipCardCta } from "@/components/account/membership-card-cta";
 import { EightPointStar } from "@/components/brand/ornaments";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -13,6 +14,8 @@ import {
   stripeDonateHref,
   walletDonateHref,
 } from "@/lib/donation-links";
+import { fetchApiJson } from "@/lib/api-fetch";
+import { requestJoinDahira } from "@/hooks/useDahira";
 import { toPublicMediaUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
@@ -38,97 +41,72 @@ const TAG_TONES = [
   "bg-[#e8f0fe] text-brand-900",
 ];
 
-/** Sections du mouvement (contenu local tant que l’API sections n’est pas branchée). */
+const SENEGAL_REGIONS = [
+  { id: "dakar", fr: "Dakar", en: "Dakar", ar: "داكار" },
+  { id: "thies", fr: "Thiès", en: "Thiès", ar: "تييس" },
+  { id: "diourbel", fr: "Diourbel", en: "Diourbel", ar: "ديوربل" },
+  { id: "fatick", fr: "Fatick", en: "Fatick", ar: "فاتيك" },
+  { id: "kaolack", fr: "Kaolack", en: "Kaolack", ar: "كولخ" },
+  { id: "kaffrine", fr: "Kaffrine", en: "Kaffrine", ar: "كافرين" },
+  { id: "kolda", fr: "Kolda", en: "Kolda", ar: "كولدا" },
+  { id: "louga", fr: "Louga", en: "Louga", ar: "لوغا" },
+  { id: "matam", fr: "Matam", en: "Matam", ar: "ماتام" },
+  { id: "saint-louis", fr: "Saint-Louis", en: "Saint-Louis", ar: "سان لويس" },
+  { id: "sedhiou", fr: "Sédhiou", en: "Sédhiou", ar: "سيديو" },
+  { id: "tambacounda", fr: "Tambacounda", en: "Tambacounda", ar: "تامباكوندا" },
+  { id: "kedougou", fr: "Kédougou", en: "Kédougou", ar: "كيدوغو" },
+  { id: "ziguinchor", fr: "Ziguinchor", en: "Ziguinchor", ar: "زيغينشور" },
+] as const;
+
+/** Fallback si l’API sections est indisponible. */
 const LOCAL_SECTIONS: Record<"fr" | "en" | "ar", CommunitySection[]> = {
   fr: [
     {
-      id: "jeunesse",
-      name: "Jeunesse & fraternité",
-      description: "Se connaître, se rapprocher et renforcer l’appartenance à la grande fraternité islamique.",
-      members: 42,
-      tag: "Section",
+      id: "jiloul-jadid",
+      name: "Jiloul Jadid",
+      description: "Section principale du mouvement Jiloul Jadid — coordination nationale.",
+      members: 0,
+      tag: "Principale",
     },
-    {
-      id: "transmission",
-      name: "Transmission",
-      description: "Préserver le patrimoine et la voie du Cheikh, par la sagesse et la bonne exhortation.",
-      members: 28,
-      tag: "Section",
-    },
-    {
-      id: "service",
-      name: "Service",
-      description: "Œuvrer concrètement pour le bien : entraide, présence et engagement auprès des nouvelles générations.",
-      members: 35,
-      tag: "Section",
-    },
-    {
-      id: "unite",
-      name: "Unité de la Fayda",
-      description: "Refuser les divisions, rapprocher les rangs et avancer ensemble.",
-      members: 31,
-      tag: "Section",
-    },
+    ...SENEGAL_REGIONS.map((r) => ({
+      id: r.id,
+      name: `Section ${r.fr}`,
+      description: `Section régionale de Jiloul Jadid — ${r.fr}.`,
+      members: 0,
+      tag: "Région",
+    })),
   ],
   en: [
     {
-      id: "jeunesse",
-      name: "Youth & brotherhood",
-      description: "To foster mutual knowledge and belonging to the great Islamic brotherhood.",
-      members: 42,
-      tag: "Section",
+      id: "jiloul-jadid",
+      name: "Jiloul Jadid",
+      description: "Main section of the Jiloul Jadid movement — national coordination.",
+      members: 0,
+      tag: "Main",
     },
-    {
-      id: "transmission",
-      name: "Transmission",
-      description: "To preserve the heritage and the Shaykh’s path through wisdom and good counsel.",
-      members: 28,
-      tag: "Section",
-    },
-    {
-      id: "service",
-      name: "Service",
-      description: "Concrete work for the good: mutual aid, presence and commitment with new generations.",
-      members: 35,
-      tag: "Section",
-    },
-    {
-      id: "unite",
-      name: "Unity of the Fayda",
-      description: "To refuse divisions, join the ranks and walk forward together.",
-      members: 31,
-      tag: "Section",
-    },
+    ...SENEGAL_REGIONS.map((r) => ({
+      id: r.id,
+      name: `${r.en} Section`,
+      description: `Regional section of Jiloul Jadid — ${r.en}.`,
+      members: 0,
+      tag: "Region",
+    })),
   ],
   ar: [
     {
-      id: "jeunesse",
-      name: "الشباب والأخوة",
-      description: "تعزيز التعارف والانتماء إلى الأخوة الإسلامية الكبرى.",
-      members: 42,
-      tag: "قسم",
+      id: "jiloul-jadid",
+      name: "جيلول جديد",
+      description: "القسم الرئيسي لحركة جيلول جديد — التنسيق الوطني.",
+      members: 0,
+      tag: "رئيسي",
     },
-    {
-      id: "transmission",
-      name: "التبليغ",
-      description: "حفظ التراث وطريق الشيخ بالحكمة والموعظة الحسنة.",
-      members: 28,
-      tag: "قسم",
-    },
-    {
-      id: "service",
-      name: "الخدمة",
-      description: "العمل للخير: التكافل والحضور مع الأجيال الجديدة.",
-      members: 35,
-      tag: "قسم",
-    },
-    {
-      id: "unite",
-      name: "وحدة الفيضة",
-      description: "رفض الفرقة وتوحيد الصفوف والمضي معاً.",
-      members: 31,
-      tag: "قسم",
-    },
+    ...SENEGAL_REGIONS.map((r) => ({
+      id: r.id,
+      name: `قسم ${r.ar}`,
+      description: `القسم الإقليمي لجيلول جديد — ${r.ar}.`,
+      members: 0,
+      tag: "إقليم",
+    })),
   ],
 };
 
@@ -138,7 +116,17 @@ function readMembership(): Record<string, MembershipStatus> {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Record<string, MembershipStatus>;
-    return parsed && typeof parsed === "object" ? parsed : {};
+    if (!parsed || typeof parsed !== "object") return {};
+    // Les anciens "pending" locaux (avant branchement API) bloquaient le formulaire
+    // sans aucune demande côté admin — on ne conserve que "member".
+    const cleaned: Record<string, MembershipStatus> = {};
+    for (const [id, status] of Object.entries(parsed)) {
+      if (status === "member") cleaned[id] = status;
+    }
+    if (Object.keys(cleaned).length !== Object.keys(parsed).length) {
+      writeMembership(cleaned);
+    }
+    return cleaned;
   } catch {
     return {};
   }
@@ -158,6 +146,7 @@ export function CommunitySectionsBoard() {
   const [joinSection, setJoinSection] = useState<CommunitySection | null>(null);
   const [membership, setMembership] = useState<Record<string, MembershipStatus>>({});
   const [heroImage, setHeroImage] = useState(COMMUNITY_HERO_FALLBACK);
+  const [apiSections, setApiSections] = useState<CommunitySection[] | null>(null);
 
   useEffect(() => {
     setMembership(readMembership());
@@ -180,15 +169,61 @@ export function CommunitySectionsBoard() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const body = (await fetchApiJson("/dahira/board")) as {
+          groups?: Array<{
+            id: string;
+            slug?: string | null;
+            name?: string;
+            description?: string;
+            members?: number;
+            location?: string | null;
+          }>;
+        } | null;
+        if (cancelled || !body?.groups?.length) return;
+        setApiSections(
+          body.groups.map((group) => {
+            const isMain = group.slug === "section-jiloul-jadid";
+            return {
+              id: group.id,
+              name: group.name || "",
+              description: group.description || "",
+              members: Number(group.members) || 0,
+              tag: isMain
+                ? lang === "ar"
+                  ? "رئيسي"
+                  : lang === "en"
+                    ? "Main"
+                    : "Principale"
+                : lang === "ar"
+                  ? "إقليم"
+                  : lang === "en"
+                    ? "Region"
+                    : "Région",
+            };
+          }),
+        );
+      } catch {
+        /* fallback LOCAL_SECTIONS */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
+
   const sections = useMemo(() => {
-    const list = LOCAL_SECTIONS[lang];
+    const list = apiSections ?? LOCAL_SECTIONS[lang];
     const needle = query.trim().toLocaleLowerCase(locale);
     if (!needle) return list;
     return list.filter((section) => {
       const haystack = `${section.name} ${section.description}`.toLocaleLowerCase(locale);
       return haystack.includes(needle);
     });
-  }, [lang, locale, query]);
+  }, [apiSections, lang, locale, query]);
 
   const setStatus = (sectionId: string, status: MembershipStatus) => {
     setMembership((prev) => {
@@ -230,7 +265,8 @@ export function CommunitySectionsBoard() {
 
       <div className="bg-[#f3f4f6]">
         <div className="nh-container py-10 sm:py-12">
-          <section className="mb-8 overflow-hidden rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
+          <section className="mb-8 grid gap-6 overflow-hidden rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center">
+            <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-gold-600">{pages("donateEyebrow")}</p>
             <h2 className="mt-2 font-sans text-2xl font-extrabold text-content">{pages("donateTitle")}</h2>
             <p className="mt-2 max-w-2xl text-sm text-content-secondary">{pages("donateLede")}</p>
@@ -257,6 +293,8 @@ export function CommunitySectionsBoard() {
                 {t("donateMore")}
               </Link>
             </div>
+            </div>
+            <MembershipCardCta locale={locale} />
           </section>
 
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
@@ -382,7 +420,7 @@ export function CommunitySectionsBoard() {
           section={joinSection}
           onClose={() => setJoinSection(null)}
           onSuccess={() => {
-            setStatus(joinSection.id, "pending");
+            /* Pas de verrou localStorage "pending" : l’admin gère la file d’attente. */
           }}
         />
       ) : null}
@@ -480,9 +518,10 @@ function JoinSectionModal({
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<"idle" | "ok" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "ok" | "already" | "error">("idle");
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -497,20 +536,41 @@ function JoinSectionModal({
     setBusy(true);
     setStatus("idle");
     try {
-      // Demande locale en attendant l’API sections / secrétariat
-      await new Promise((resolve) => window.setTimeout(resolve, 450));
       if (!firstName.trim() || !lastName.trim() || !phone.trim()) {
         setStatus("error");
         return;
       }
-      onSuccess();
-      setStatus("ok");
+      const result = await requestJoinDahira(section.id, {
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
+        phone: phone.trim(),
+        email: email.trim() || undefined,
+        message: message.trim() || undefined,
+      });
+      if (!result) {
+        setStatus("error");
+        return;
+      }
+      // Nouvelle demande (201 avec id) vs déjà en attente (422 sans nouvel id)
+      const already =
+        !result.id ||
+        /d[eé]j[aà]|already|قيد الانتظار/i.test(result.message || "");
+      if (already && !result.id) {
+        setStatus("already");
+      } else if (result.id || result.status === "pending") {
+        onSuccess();
+        setStatus(result.id ? "ok" : "already");
+      } else {
+        setStatus("error");
+      }
     } catch {
       setStatus("error");
     } finally {
       setBusy(false);
     }
   };
+
+  const done = status === "ok" || status === "already";
 
   return (
     <div
@@ -524,11 +584,20 @@ function JoinSectionModal({
         <h3 id="section-join-title" className="font-sans text-xl font-extrabold text-content">
           {section.name}
         </h3>
-        <p className="mt-1 text-sm text-content-secondary">{t("lede")}</p>
+        {!done ? <p className="mt-1 text-sm text-content-secondary">{t("lede")}</p> : null}
 
-        {status === "ok" ? (
+        {done ? (
           <div className="mt-6">
-            <p className="text-content">{t("success")}</p>
+            <p
+              className={cn(
+                "rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                status === "ok"
+                  ? "bg-brand-50 text-brand-900 ring-1 ring-brand-200"
+                  : "bg-gold-100 text-brand-950 ring-1 ring-gold-300/60",
+              )}
+            >
+              {status === "ok" ? t("success") : t("alreadyPending")}
+            </p>
             <button
               type="button"
               onClick={onClose}
@@ -563,6 +632,14 @@ function JoinSectionModal({
               placeholder={t("phone")}
               aria-label={t("phone")}
               className="nh-numeric w-full rounded-full border border-black/10 bg-[#f3f4f6] px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-gold-300/50"
+            />
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder={t("email")}
+              aria-label={t("email")}
+              className="w-full rounded-full border border-black/10 bg-[#f3f4f6] px-4 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-gold-300/50"
             />
             <textarea
               value={message}

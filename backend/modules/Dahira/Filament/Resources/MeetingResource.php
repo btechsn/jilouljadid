@@ -32,7 +32,7 @@ class MeetingResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-megaphone';
 
-    protected static ?string $navigationGroup = 'Dahira';
+    protected static ?string $navigationGroup = 'Sections';
 
     protected static ?string $navigationLabel = 'Réunions';
 

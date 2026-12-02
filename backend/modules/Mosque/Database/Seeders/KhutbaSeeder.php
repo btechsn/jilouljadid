@@ -12,7 +12,7 @@ class KhutbaSeeder extends Seeder
 {
     public function run(): void
     {
-        $organizationId = Organization::query()->where('slug', 'nujum-al-huda')->value('id');
+        $organizationId = Organization::query()->where('slug', 'jiloul-jadid')->value('id');
         $teachers = Teacher::all();
 
         $khutbas = [

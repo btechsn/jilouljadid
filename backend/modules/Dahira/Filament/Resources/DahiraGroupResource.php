@@ -75,6 +75,14 @@ class DahiraGroupResource extends Resource
             Tables\Columns\TextColumn::make('name_i18n.fr')->label('Nom')->searchable(),
             Tables\Columns\TextColumn::make('organization.slug')->label('Organisation'),
             Tables\Columns\TextColumn::make('location')->label('Lieu'),
+            Tables\Columns\TextColumn::make('members_count')
+                ->label('Membres')
+                ->getStateUsing(fn (DahiraGroup $record): int => \Modules\Core\Models\Membership::query()
+                    ->where('organization_id', $record->organization_id)
+                    ->where('status', 'active')
+                    ->count())
+                ->badge()
+                ->color(fn (int $state): string => $state > 0 ? 'success' : 'gray'),
             Tables\Columns\IconColumn::make('is_active')->label('Actif')->boolean(),
         ])->actions([Tables\Actions\EditAction::make()]);
     }

@@ -22,9 +22,11 @@ final class SiteAssistant
      */
     public function answer(string $question, string $locale, array $history = []): array
     {
-        $locale = in_array($locale, ['fr', 'en', 'ar'], true) ? $locale : 'fr';
+        $pageLocale = in_array($locale, ['fr', 'en', 'ar'], true) ? $locale : 'fr';
         $question = trim(mb_substr($question, 0, 500));
         $this->lastQuestion = $question;
+        // Répond dans la langue de la question (FR / EN / AR), sinon celle de la page.
+        $locale = $question === '' ? $pageLocale : $this->resolveReplyLocale($question, $pageLocale);
         if ($question === '') {
             return [
                 'reply' => $this->emptyPrompt($locale),
@@ -44,7 +46,7 @@ final class SiteAssistant
             }
         }
         $ranked = $this->rank($question, $chunks, $intent);
-        $top = array_slice($ranked, 0, in_array($intent, ['teachers', 'programs'], true) ? 12 : 6);
+        $top = array_slice($ranked, 0, in_array($intent, ['sections', 'events'], true) ? 12 : 6);
 
         if ($top === [] || ($top[0]['score'] ?? 0) < 1.5) {
             return [
@@ -125,20 +127,27 @@ final class SiteAssistant
                 'ar' => 'بيانات الاتصال',
                 default => 'Coordonnées',
             },
-            match ($locale) {
-                'en' => "Address: Dakar, Dakar\nPhone: +221 77 452 43 43\nEmail: Jilouljadid1@gmail.com",
-                'ar' => "العنوان: Dakar, Dakar\nالهاتف: +221 77 452 43 43\nالبريد: Jilouljadid1@gmail.com",
-                default => "Adresse : Dakar, Dakar\nTéléphone : +221 77 452 43 43\nE-mail : Jilouljadid1@gmail.com",
-            },
-            '/'.$locale.'/centre/contact',
+            (static function () use ($locale): string {
+                $contact = SiteSettings::publicPayload();
+                $address = trim(($contact['address'] ?? '').', '.($contact['city'] ?? ''), ' ,');
+                $phone = (string) ($contact['phone'] ?? '');
+                $email = (string) ($contact['email'] ?? '');
+
+                return match ($locale) {
+                    'en' => "Address: {$address}\nPhone: {$phone}\nEmail: {$email}",
+                    'ar' => "العنوان: {$address}\nالهاتف: {$phone}\nالبريد: {$email}",
+                    default => "Adresse : {$address}\nTéléphone : {$phone}\nE-mail : {$email}",
+                };
+            })(),
+            '/'.$locale.'/contact',
         );
         $event->add(
-            'institute',
+            'movement',
             'Jiloul Jadid',
             match ($locale) {
-                'en' => 'A youth movement founded by Seydina Aliou Cissé, son of Imam Cheikh Tidiane Cissé. Together for the good.',
-                'ar' => 'حركة شبابية أسسها سيدنا علي سيسي، نجل الإمام الشيخ تجاني سيسي. معاً من أجل الخير.',
-                default => 'Mouvement de jeunesse fondé par Seydina Aliou Cissé, fils de l’Imam Cheikh Tidiane Cissé. Ensemble pour le bien.',
+                'en' => 'A youth movement founded by Seydina Aliou Cissé, son of Imam Cheikh Tidiane Cissé. Together for the good. Join a section via the Community page.',
+                'ar' => 'حركة شبابية أسسها سيدنا علي سيسي، نجل الإمام الشيخ تجاني سيسي. معاً من أجل الخير. انضم إلى قسم عبر صفحة المجتمع.',
+                default => 'Mouvement de jeunesse fondé par Seydina Aliou Cissé, fils de l’Imam Cheikh Tidiane Cissé. Ensemble pour le bien. Rejoignez une section via la page Communauté.',
             },
             '/'.$locale,
         );
@@ -193,20 +202,27 @@ final class SiteAssistant
     private function intent(string $question): ?string
     {
         $fold = $this->fold($question);
-        if (preg_match('/\b(enseignant|enseignants|professeur|professeurs|teacher|teachers|معلم|معلمون|اساتذة)\b/u', $fold) === 1) {
-            return 'teachers';
-        }
         if (preg_match('/\b(telephone|tel|phone|adresse|address|email|mail|contact|coordonnees|appeler|هاتف|عنوان)\b/u', $fold) === 1) {
             return 'contact';
         }
-        if (preg_match('/\b(priere|prieres|prie|pris|prayer|horaire|horaires|heure|fajr|dhuhr|zuhr|asr|maghrib|isha|iqama|subax|sobah|tisbar|tisbaar|tisbaa|takussaan|takusan|timis|gee|صلاة|مواقيت)\b/u', $fold) === 1) {
-            return 'prayers';
+        if (preg_match('/\b(direct|directs|live|replay|youtube|بث|مباشر)\b/u', $fold) === 1) {
+            return 'live';
         }
-        if (preg_match('/\b(sinscrire|inscrire|inscription|inscriptions|enroll|enrol|enrollment|dossier|rejoindre|تسجيل|التسجيل)\b/u', $fold) === 1) {
-            return 'enroll';
+        if (preg_match('/\b(evenement|evenements|event|events|rencontre|activite|فعالية|فعاليات)\b/u', $fold) === 1) {
+            return 'events';
         }
-        if (preg_match('/\b(programme|programmes|program|parcours|scolarite|tarif|prix|cours|filiere|برنامج|مسار)\b/u', $fold) === 1) {
-            return 'programs';
+        if (preg_match('/\b(sinscrire|inscrire|inscription|inscriptions|rejoindre|adherer|membre|join|enroll|تسجيل|انضمام)\b/u', $fold) === 1) {
+            return 'join';
+        }
+        if (preg_match('/\b(section|sections|dahira|communaute|community|قسم|أقسام)\b/u', $fold) === 1) {
+            return 'sections';
+        }
+        if (preg_match('/\b(jiloul|jadid|mouvement|fondateur|seydina|aliou|cisse|حركة|جيلول|جديد)\b/u', $fold) === 1
+            || preg_match('/جيلول|الجديد/u', $question) === 1) {
+            return 'movement';
+        }
+        if (preg_match('/\b(don|dons|soutien|soutenir|wave|orange|paiement|donation|donate|تبرع)\b/u', $fold) === 1) {
+            return 'payments';
         }
 
         return null;
@@ -215,11 +231,13 @@ final class SiteAssistant
     private function chunkMatchesIntent(string $id, string $intent): bool
     {
         return match ($intent) {
-            'teachers' => $id === 'teachers.index' || str_starts_with($id, 'teacher.'),
-            'contact' => $id === 'contact' || $id === 'payments',
-            'prayers' => str_starts_with($id, 'prayers'),
-            'programs' => $id === 'programs.index' || str_starts_with($id, 'program.'),
-            'enroll' => $id === 'enroll.index' || str_contains($id, 'enroll'),
+            'contact' => $id === 'contact',
+            'live' => $id === 'live.index' || str_starts_with($id, 'live.'),
+            'events' => $id === 'events.index' || str_starts_with($id, 'event.'),
+            'sections' => $id === 'sections.index' || str_starts_with($id, 'section.'),
+            'join' => $id === 'join.index' || str_contains($id, 'join'),
+            'movement' => in_array($id, ['movement', 'institute'], true),
+            'payments' => $id === 'payments',
             default => false,
         };
     }
@@ -231,6 +249,42 @@ final class SiteAssistant
         }
 
         return $this->chunkMatchesIntent($id, $intent) ? 4.0 : 0.0;
+    }
+
+    /**
+     * Choisit FR / EN / AR d’après la question, avec repli sur la langue de la page.
+     */
+    private function resolveReplyLocale(string $question, string $pageLocale): string
+    {
+        if (preg_match('/\p{Arabic}/u', $question) === 1) {
+            return 'ar';
+        }
+
+        $fold = $this->fold($question);
+        $en = preg_match_all(
+            '/\b(what|where|when|how|who|why|which|is|are|can|could|do|does|did|the|a|an|please|hello|hi|hey|join|contact|event|events|about|tell|me|my|your|you|i|we|want|need|help|thanks|thank)\b/u',
+            $fold,
+        );
+        $fr = preg_match_all(
+            '/\b(quoi|comment|ou|où|quand|qui|pourquoi|quel|quelle|est|sont|peux|pouvez|puis|bonjour|salut|rejoindre|coordonnees|evenement|evenements|inscription|inscrire|sinscrire|merci|aide|c)\b/u',
+            $fold,
+        );
+        if (preg_match('/[àâäéèêëïîôùûüçœ]/u', $question) === 1) {
+            $fr += 2;
+        }
+        // « c'est / cest / c est » → français
+        if (preg_match('/\bc[\s\']?est\b/u', $fold) === 1) {
+            $fr += 2;
+        }
+
+        if ($en >= 2 && $en > $fr) {
+            return 'en';
+        }
+        if ($fr >= 2 && $fr > $en) {
+            return 'fr';
+        }
+
+        return in_array($pageLocale, ['fr', 'en', 'ar'], true) ? $pageLocale : 'fr';
     }
 
     private function fold(string $text): string
@@ -328,9 +382,9 @@ final class SiteAssistant
         }
 
         $system = match ($locale) {
-            'en' => 'You are Babacar, a helpful human assistant for Jiloul Jadid. Answer naturally, in the first person, using only the facts below. Never say “according to the site”. If the facts do not contain the answer, say you do not have that information and suggest contacting the centre. Be concise. Do not invent names, prices, times or schedules.',
-            'ar' => 'أنت باباكار، مساعد بشري لمعهد الجيل الجديد. أجب بأسلوب طبيعي وبضمير المتكلم اعتماداً فقط على المعلومات أدناه. لا تقل «حسب الموقع». إذا لم تجد الجواب فقل إن المعلومة غير متوفرة واقترح الاتصال بالمركز. كن موجزاً. لا تخترع أسماء أو أسعاراً أو أوقاتاً.',
-            default => 'Tu es Babacar, un assistant humain de Jiloul Jadid. Réponds naturellement, à la première personne, uniquement avec les fiches ci-dessous. Ne dis jamais « d\'après le site ». Si l\'information manque, dis que tu ne l\'as pas et oriente vers le contact du centre. Sois concis. N\'invente aucun nom, tarif, horaire ou date.',
+            'en' => 'You are Babacar, a helpful assistant for the Jiloul Jadid youth movement (not a school or mosque timetable service). ALWAYS answer in English only. Answer naturally, in the first person, using only the facts below. Never say “according to the site”. If the facts do not contain the answer, say you do not have that information and suggest contacting the movement. Be concise. Do not invent names, prices, times or schedules. Do not talk about prayer times, school programmes or Nujum Al Huda.',
+            'ar' => 'أنت باباكار، مساعد لحركة الشباب جيلول جديد (وليست مدرسة ولا خدمة مواقيت صلاة). أجب دائماً بالعربية فقط. أجب بأسلوب طبيعي وبضمير المتكلم اعتماداً فقط على المعلومات أدناه. لا تقل «حسب الموقع». إذا لم تجد الجواب فقل إن المعلومة غير متوفرة واقترح الاتصال بالحركة. كن موجزاً. لا تخترع أسماء أو أسعاراً أو أوقاتاً. لا تتحدث عن مواقيت الصلاة أو البرامج المدرسية أو نجوم الهدى.',
+            default => 'Tu es Babacar, assistant du mouvement de jeunesse Jiloul Jadid (pas une école ni un service d’horaires de prière). Réponds toujours en français uniquement. Réponds naturellement, à la première personne, uniquement avec les fiches ci-dessous. Ne dis jamais « d\'après le site ». Si l\'information manque, dis que tu ne l\'as pas et oriente vers le contact du mouvement. Sois concis. N\'invente aucun nom, tarif, horaire ou date. Ne parle pas d\'horaires de prière, de programmes scolaires ni de Nujum Al Huda.',
         };
 
         $messages = [
@@ -376,20 +430,11 @@ final class SiteAssistant
     {
         foreach ($top as $item) {
             $id = $item['chunk']['id'] ?? '';
-            if ($id === 'teachers.index') {
+            if ($intent === 'sections' && $id === 'sections.index') {
                 $intro = match ($locale) {
-                    'en' => 'Here are our teachers:',
-                    'ar' => 'إليك معلمينا:',
-                    default => 'Voici nos enseignants :',
-                };
-
-                return $intro."\n".$item['chunk']['body'];
-            }
-            if ($id === 'programs.index') {
-                $intro = match ($locale) {
-                    'en' => 'Here are our programmes:',
-                    'ar' => 'إليك برامجنا:',
-                    default => 'Voici nos parcours :',
+                    'en' => 'Here are our sections:',
+                    'ar' => 'إليك أقسامنا:',
+                    default => 'Voici nos sections :',
                 };
 
                 return $intro."\n".$item['chunk']['body'];
@@ -403,22 +448,14 @@ final class SiteAssistant
 
                 return $intro."\n".trim(html_entity_decode(strip_tags($item['chunk']['body']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             }
-            if ($intent === 'enroll' && $id === 'enroll.index') {
+            if ($intent === 'join' && $id === 'join.index') {
                 return trim(html_entity_decode(strip_tags($item['chunk']['body']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             }
-            if ($intent === 'prayers' && str_starts_with($id, 'prayers')) {
-                $body = trim(html_entity_decode(strip_tags($item['chunk']['body']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-                $focused = $this->focusPrayer($locale, $body);
-                if ($focused !== null) {
-                    return $focused;
-                }
-                $intro = match ($locale) {
-                    'en' => 'Here are today’s prayer times:',
-                    'ar' => 'إليك أوقات الصلاة اليوم:',
-                    default => 'Voici les horaires de prière du jour :',
-                };
-
-                return $intro."\n".$body;
+            if ($intent === 'live' && $id === 'live.index') {
+                return trim(html_entity_decode(strip_tags($item['chunk']['body']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            }
+            if ($intent === 'movement' && in_array($id, ['movement', 'institute'], true)) {
+                return trim(html_entity_decode(strip_tags($item['chunk']['body']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             }
         }
 
@@ -514,18 +551,18 @@ final class SiteAssistant
     private function unknown(string $locale): string
     {
         return match ($locale) {
-            'en' => 'I don’t have that information yet. You can write to Jilouljadid1@gmail.com or call the centre.',
-            'ar' => 'ليست لدي هذه المعلومة بعد. يمكنك مراسلة Jilouljadid1@gmail.com أو الاتصال بالمركز.',
-            default => 'Je n’ai pas encore cette information. Vous pouvez écrire à Jilouljadid1@gmail.com ou appeler le centre.',
+            'en' => 'I don’t have that information yet. You can write to Jilouljadid1@gmail.com or use the contact page.',
+            'ar' => 'ليست لدي هذه المعلومة بعد. يمكنك مراسلة Jilouljadid1@gmail.com أو استخدام صفحة الاتصال.',
+            default => 'Je n’ai pas encore cette information. Vous pouvez écrire à Jilouljadid1@gmail.com ou passer par la page contact.',
         };
     }
 
     private function emptyPrompt(string $locale): string
     {
         return match ($locale) {
-            'en' => 'Ask a question about the centre, programmes, prayer times or contact details.',
-            'ar' => 'اسأل عن المركز أو البرامج أو أوقات الصلاة أو بيانات الاتصال.',
-            default => 'Posez une question sur le centre, les programmes, les horaires de prière ou les coordonnées.',
+            'en' => 'Ask a question about the movement, sections, joining, lives, events or contact details.',
+            'ar' => 'اسأل عن الحركة أو الأقسام أو الانضمام أو المباشر أو الفعاليات أو بيانات الاتصال.',
+            default => 'Posez une question sur le mouvement, les sections, l’adhésion, les directs, les événements ou les coordonnées.',
         };
     }
 

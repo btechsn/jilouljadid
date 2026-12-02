@@ -35,7 +35,12 @@ export async function serverApiFetch<T = unknown>(
         ...rest,
         headers: {
           Accept: "application/json",
-          ...(locale ? { "Accept-Language": locale } : {}),
+          ...(locale
+            ? {
+                "Accept-Language": locale,
+                "X-Locale": locale,
+              }
+            : {}),
           ...(rest.headers ?? {}),
         },
         signal: controller.signal,

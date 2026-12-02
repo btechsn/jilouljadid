@@ -12,6 +12,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
+import { consumeImpersonationParams } from "@/components/layout/impersonation-banner";
 
 export interface User {
   id: string;
@@ -23,6 +24,14 @@ export interface User {
   locale: string;
   timezone: string;
   avatar?: string;
+  avatar_url?: string | null;
+  membership_card_enabled?: boolean;
+  membership_number?: string | null;
+  birth_date?: string | null;
+  birth_place?: string | null;
+  card_fonction?: string | null;
+  card_country?: string | null;
+  card_joined_at?: string | null;
   created_at: string;
   is_staff?: boolean;
   is_teacher?: boolean;
@@ -50,11 +59,23 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
   updateProfile: (data: {
-    first_name: string;
-    last_name: string;
+    first_name?: string;
+    last_name?: string;
     phone?: string | null;
     locale: string;
+    email?: string;
+    birth_date?: string | null;
+    birth_place?: string | null;
+    card_fonction?: string | null;
+    card_country?: string | null;
   }) => Promise<User>;
+  updateAvatar: (file: File) => Promise<User>;
+  changePassword: (data: {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+  }) => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
   isAuthenticated: boolean;
 }
 
@@ -85,6 +106,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      consumeImpersonationParams();
+    }
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -125,20 +149,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return updated;
   };
 
+  const updateAvatar: AuthContextValue["updateAvatar"] = async (file) => {
+    setError(null);
+    const response = await api.updateAvatar(file);
+    const updated = (response.data ?? response) as User;
+    setUser(updated);
+    return updated;
+  };
+
+  const changePassword: AuthContextValue["changePassword"] = async (data) => {
+    setError(null);
+    await api.changePassword(data);
+  };
+
+  const deleteAccount: AuthContextValue["deleteAccount"] = async (password) => {
+    setError(null);
+    await api.deleteAccount(password);
+    setUser(null);
+  };
+
+  // La session locale est toujours fermée, même si l’API ne répond pas.
   const logout = async () => {
     setError(null);
     try {
       await api.logout();
+    } catch {
+      // Jeton déjà expiré ou API indisponible.
+    } finally {
       setUser(null);
-    } catch (err: any) {
-      setError(err.message);
-      throw err;
     }
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, error, login, register, logout, refresh, updateProfile, isAuthenticated: !!user }}
+      value={{
+        user,
+        loading,
+        error,
+        login,
+        register,
+        logout,
+        refresh,
+        updateProfile,
+        updateAvatar,
+        changePassword,
+        deleteAccount,
+        isAuthenticated: !!user,
+      }}
     >
       {children}
     </AuthContext.Provider>

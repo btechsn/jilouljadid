@@ -1,0 +1,23 @@
+{
+  "name": "jilouljadid-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Application mobile Jiloul Jadid (Capacitor, charge https://jilouljadid.com)",
+  "scripts": {
+    "assets": "capacitor-assets generate --iconBackgroundColor '#0b1e44' --iconBackgroundColorDark '#0b1e44' --splashBackgroundColor '#0b1e44' --splashBackgroundColorDark '#0b1e44'",
+    "sync": "cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0"
+  }
+}

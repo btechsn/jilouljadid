@@ -4,8 +4,16 @@ return [
     'orange_sms' => [
         'client_id' => env('ORANGE_SMS_CLIENT_ID'),
         'client_secret' => env('ORANGE_SMS_CLIENT_SECRET'),
-        'sender_name' => env('ORANGE_SMS_SENDER_NAME', 'NujumAlHuda'),
+        'sender_name' => env('ORANGE_SMS_SENDER_NAME', 'JiloulJadid'),
         'sender_address' => env('ORANGE_SMS_SENDER_ADDRESS'),
+    ],
+
+    'whatsapp' => [
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'api_version' => env('WHATSAPP_API_VERSION', 'v21.0'),
+        'invite_template' => env('WHATSAPP_INVITE_TEMPLATE'),
+        'template_language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'fr'),
     ],
 
     'wave' => [
@@ -27,12 +35,32 @@ return [
         'notif_url' => env('ORANGE_MONEY_NOTIF_URL', env('APP_URL', 'https://jilouljadid.com') . '/api/v1/payments/orange-money/webhook'),
     ],
 
+    'paytech' => [
+        'api_key' => env('PAYTECH_API_KEY'),
+        'api_secret' => env('PAYTECH_API_SECRET'),
+        'env' => env('PAYTECH_ENV', 'prod'),
+        'base_url' => env('PAYTECH_BASE_URL', 'https://paytech.sn/api'),
+        'ipn_url' => env('PAYTECH_IPN_URL', env('APP_URL', 'https://jilouljadid.com') . '/api/v1/payments/paytech/webhook'),
+        'success_url' => env('PAYTECH_SUCCESS_URL', env('FRONTEND_URL', 'https://jilouljadid.com') . '/fr/soutien?status=success'),
+        'cancel_url' => env('PAYTECH_CANCEL_URL', env('FRONTEND_URL', 'https://jilouljadid.com') . '/fr/soutien?status=cancel'),
+    ],
+
     'stripe' => [
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
         'payment_link' => env('STRIPE_PAYMENT_LINK', env('NEXT_PUBLIC_STRIPE_DONATION_URL')),
         'success_url' => env('STRIPE_SUCCESS_URL', env('FRONTEND_URL', 'https://jilouljadid.com') . '/fr/soutien?status=success'),
         'cancel_url' => env('STRIPE_CANCEL_URL', env('FRONTEND_URL', 'https://jilouljadid.com') . '/fr/soutien?status=cancel'),
+    ],
+
+    'paypal' => [
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+        'mode' => env('PAYPAL_MODE', 'sandbox'),
+        'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+        // PayPal n’accepte pas le XOF : conversion à parité fixe vers l’euro.
+        'currency' => 'EUR',
+        'xof_per_unit' => 655.957,
     ],
 
     'webpush' => [

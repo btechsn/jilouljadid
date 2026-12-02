@@ -51,7 +51,7 @@ final class PlatformPages
             self::page('ijaza', 'Ijaza', 210, 'pages/ijaza', 'pages.ijaza', \App\Filament\Pages\Content\IjazaPage::class, false),
             self::page('news', 'Actualités', 220, 'pages/actualites', 'news', \App\Filament\Pages\Content\NewsPage::class, false),
             self::page('recitations', 'Récitations', 230, 'pages/recitations', 'pages.recitations', \App\Filament\Pages\Content\RecitationsPage::class, false),
-            self::page('library', 'Bibliothèque', 240, 'pages/bibliotheque', 'pages.library', \App\Filament\Pages\Content\LibraryPage::class, false),
+            self::page('library', 'Bibliothèque', 240, 'pages/bibliotheque', 'pages.library', \App\Filament\Pages\Content\LibraryPage::class),
             self::page('daily', 'Du jour', 250, 'pages/du-jour', 'pages.daily', \App\Filament\Pages\Content\DailyPage::class, false),
             self::page('zakat', 'Zakat', 260, 'pages/zakat', 'pages.zakat', \App\Filament\Pages\Content\ZakatPage::class, false),
             self::page('muud', 'Muud Ramadan', 270, 'pages/muud-ramadan', 'pages.muud', \App\Filament\Pages\Content\MuudPage::class, false),

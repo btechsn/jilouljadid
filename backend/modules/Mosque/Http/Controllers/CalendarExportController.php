@@ -34,7 +34,7 @@ class CalendarExportController extends Controller
             $validated['organization_id'] ?? null
         );
 
-        $filename = 'nujum-al-huda-prayer-times-' . now()->format('Y-m-d') . '.ics';
+        $filename = 'jiloul-jadid-prayer-times-' . now()->format('Y-m-d') . '.ics';
 
         return response($icalContent, 200)
             ->header('Content-Type', 'text/calendar; charset=utf-8')
@@ -62,7 +62,7 @@ class CalendarExportController extends Controller
             $validated['upcoming_only'] ?? true
         );
 
-        $filename = 'nujum-al-huda-events-' . now()->format('Y-m-d') . '.ics';
+        $filename = 'jiloul-jadid-events-' . now()->format('Y-m-d') . '.ics';
 
         return response($icalContent, 200)
             ->header('Content-Type', 'text/calendar; charset=utf-8')

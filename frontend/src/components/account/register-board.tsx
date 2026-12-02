@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { PageHeading } from "@/components/layout/page-heading";
 import { Link, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/hooks/useAuth";
+import { safeNextPath } from "@/lib/safe-next";
 
 const FIELD =
   "h-11 w-full rounded-xl border border-black/10 bg-[#f8f9fa] px-3 text-sm text-content outline-none transition placeholder:text-content-secondary/70 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-gold-300/50";
@@ -44,6 +45,11 @@ export function RegisterBoard() {
         password_confirmation: passwordConfirmation,
       });
       if (response?.data?.user) {
+        const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+        if (next) {
+          window.location.assign(next);
+          return;
+        }
         router.push("/compte/tableau-de-bord");
         return;
       }

@@ -29,9 +29,9 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'whep_url' => env('MEDIAMTX_WHEP_URL', 'https://stream.nujumalhuda.com/whep'),
+    'whep_url' => env('MEDIAMTX_WHEP_URL', 'https://stream.jilouljadid.com/whep'),
 
-    'hls_url' => env('MEDIAMTX_HLS_URL', 'https://stream.nujumalhuda.com/hls'),
+    'hls_url' => env('MEDIAMTX_HLS_URL', 'https://stream.jilouljadid.com/hls'),
 
     /*
     |--------------------------------------------------------------------------
@@ -39,7 +39,7 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'vod_base_url' => env('MEDIAMTX_VOD_BASE_URL', 'https://vod.nujumalhuda.com'),
+    'vod_base_url' => env('MEDIAMTX_VOD_BASE_URL', 'https://vod.jilouljadid.com'),
 
     'vod_storage_path' => env('MEDIAMTX_VOD_STORAGE_PATH', storage_path('app/recordings')),
 

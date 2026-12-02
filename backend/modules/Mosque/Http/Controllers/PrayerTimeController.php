@@ -21,7 +21,7 @@ class PrayerTimeController extends Controller
     {
         $date = $request->input('date', now()->toDateString());
         $organizationId = $request->input('organization_id')
-            ?: Organization::query()->where('slug', 'nujum-al-huda')->value('id');
+            ?: Organization::query()->where('slug', 'jiloul-jadid')->value('id');
 
         if (! is_string($organizationId) || $organizationId === '') {
             return response()->json(['message' => 'Organisation introuvable.'], 404);

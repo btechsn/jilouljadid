@@ -14,7 +14,7 @@ class PaymentData
         public ?string $id,
         public string $payable_type,
         public string $payable_id,
-        public string $user_id,
+        public ?string $user_id,
         public ?string $organization_id,
         public PaymentMethod $method,
         public PaymentStatus $status,

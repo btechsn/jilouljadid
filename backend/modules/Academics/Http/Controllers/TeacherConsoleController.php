@@ -94,7 +94,7 @@ class TeacherConsoleController extends Controller
     {
         $user = $request->user();
         $isTeacher = Teacher::query()->whereKey($user->id)->exists()
-            || $user->memberships()->where('status', 'active')->whereHas('role', fn ($query) => $query->where('name', 'teacher'))->exists();
+            || $user->memberships()->where('status', 'active')->whereHas('role', fn ($query) => $query->whereIn('name', ['media', 'coordinator']))->exists();
 
         if (! $isTeacher) {
             abort(403, 'Réservé aux enseignants.');

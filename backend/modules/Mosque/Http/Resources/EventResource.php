@@ -11,9 +11,20 @@ class EventResource extends JsonResource
     {
         $this->resource->syncStatusFromDates();
 
-        $locale = $request->getPreferredLanguage(['fr', 'en', 'ar']) ?: 'fr';
-        $title = $this->title_i18n[$locale] ?? $this->title_i18n['fr'] ?? '';
-        $descriptionHtml = $this->description_i18n[$locale] ?? $this->description_i18n['fr'] ?? '';
+        $requested = $request->query('locale')
+            ?: $request->header('X-Locale')
+            ?: $request->header('Accept-Language');
+        $locale = is_string($requested) && in_array(substr($requested, 0, 2), ['fr', 'en', 'ar'], true)
+            ? substr($requested, 0, 2)
+            : ($request->getPreferredLanguage(['fr', 'en', 'ar']) ?: 'fr');
+        $title = $this->title_i18n[$locale]
+            ?? $this->title_i18n['fr']
+            ?? $this->title_i18n['en']
+            ?? '';
+        $descriptionHtml = $this->description_i18n[$locale]
+            ?? $this->description_i18n['fr']
+            ?? $this->description_i18n['en']
+            ?? '';
         $descriptionText = trim(html_entity_decode(strip_tags((string) $descriptionHtml)));
 
         $speakerName = $this->speaker?->fullName() ?: $this->speaker_name;
@@ -45,6 +56,7 @@ class EventResource extends JsonResource
             'youtube_url' => $this->youtube_url,
             'status' => $this->status,
             'is_featured' => (bool) $this->is_featured,
+            'sort_order' => (int) ($this->sort_order ?? 0),
         ];
     }
 }

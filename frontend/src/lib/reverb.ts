@@ -18,7 +18,7 @@ if (typeof window !== 'undefined') {
 }
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost/ws';
-const REVERB_APP_KEY = process.env.NEXT_PUBLIC_REVERB_APP_KEY || 'nujumalhuda';
+const REVERB_APP_KEY = process.env.NEXT_PUBLIC_REVERB_APP_KEY || 'jilouljadid';
 
 let echoInstance: Echo<'reverb'> | null = null;
 

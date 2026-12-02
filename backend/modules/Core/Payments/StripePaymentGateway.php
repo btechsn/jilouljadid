@@ -16,7 +16,8 @@ class StripePaymentGateway implements PaymentGateway
     public function initiate(PaymentData $payment): array
     {
         $paymentLink = (string) config('services.stripe.payment_link');
-        if ($paymentLink !== '') {
+        // Lien fixe (montant libre, sans référence) : réservé aux dons.
+        if ($paymentLink !== '' && ($payment->metadata['allow_payment_link'] ?? true)) {
             return [
                 'ok' => true,
                 'transaction_id' => $payment->id,
@@ -37,13 +38,13 @@ class StripePaymentGateway implements PaymentGateway
             ->timeout(20)
             ->post('https://api.stripe.com/v1/checkout/sessions', [
                 'mode' => 'payment',
-                'success_url' => config('services.stripe.success_url'),
-                'cancel_url' => config('services.stripe.cancel_url'),
+                'success_url' => $payment->metadata['success_url'] ?? config('services.stripe.success_url'),
+                'cancel_url' => $payment->metadata['cancel_url'] ?? config('services.stripe.cancel_url'),
                 'client_reference_id' => $payment->id,
                 'line_items[0][quantity]' => 1,
                 'line_items[0][price_data][currency]' => $currency,
                 'line_items[0][price_data][unit_amount]' => $payment->amount_minor,
-                'line_items[0][price_data][product_data][name]' => 'Don Jiloul Jadid',
+                'line_items[0][price_data][product_data][name]' => $payment->metadata['label'] ?? 'Don Jiloul Jadid',
             ]);
 
         if (!$response->successful()) {
@@ -135,6 +136,40 @@ class StripePaymentGateway implements PaymentGateway
         ]);
 
         return true;
+    }
+
+    /**
+     * Vérifie l’en-tête Stripe-Signature (t=…,v1=…) : HMAC-SHA256 de « t.corps » avec le secret whsec_.
+     */
+    public static function validSignature(string $payload, string $header, string $secret, int $tolerance = 300): bool
+    {
+        if ($secret === '' || $header === '') {
+            return false;
+        }
+
+        $timestamp = null;
+        $signatures = [];
+        foreach (explode(',', $header) as $part) {
+            [$key, $value] = array_pad(explode('=', trim($part), 2), 2, '');
+            if ($key === 't') {
+                $timestamp = ctype_digit($value) ? (int) $value : null;
+            } elseif ($key === 'v1') {
+                $signatures[] = $value;
+            }
+        }
+
+        if ($timestamp === null || $signatures === [] || abs(time() - $timestamp) > $tolerance) {
+            return false;
+        }
+
+        $expected = hash_hmac('sha256', $timestamp.'.'.$payload, $secret);
+        foreach ($signatures as $signature) {
+            if (hash_equals($expected, $signature)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getName(): string

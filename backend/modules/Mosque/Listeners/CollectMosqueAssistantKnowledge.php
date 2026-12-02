@@ -20,16 +20,13 @@ class CollectMosqueAssistantKnowledge
 
     public function handle(AssistantKnowledgeCollecting $event): void
     {
-        try {
-            $this->collect($event);
-        } catch (Throwable) {
-            // Une base indisponible n'empêche pas les autres fiches.
-        }
+        // Jiloul Jadid : pas d’horaires de prière / khutba NAH dans l’assistant.
+        return;
     }
 
     private function collect(AssistantKnowledgeCollecting $event): void
     {
-        $organizationId = Organization::query()->where('slug', 'nujum-al-huda')->value('id');
+        $organizationId = Organization::query()->where('slug', 'jiloul-jadid')->value('id');
         if (is_string($organizationId) && $organizationId !== '') {
             try {
                 $date = now('Africa/Dakar')->toDateString();

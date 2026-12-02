@@ -209,13 +209,13 @@ export function EventDetail({ event }: { event: EventCard }) {
             </div>
           ) : null}
 
-          <div className="relative mt-8 overflow-hidden rounded-2xl bg-brand-500/10">
+          <div className="relative mt-8 flex justify-center overflow-hidden rounded-2xl bg-brand-950/[0.04]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={event.image}
               alt=""
               data-essential=""
-              className="aspect-video w-full object-cover object-top"
+              className="h-auto w-full max-w-xl object-contain"
             />
           </div>
 

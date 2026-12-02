@@ -34,6 +34,7 @@ class CoreServiceProvider extends ServiceProvider
             // Utilisateurs uniquement — conformité / mineurs hors panneau JJ.
             $panel->resources([
                 \Modules\Core\Filament\Resources\UserResource::class,
+                \Modules\Core\Filament\Resources\MembershipCardOrderResource::class,
             ]);
         });
     }

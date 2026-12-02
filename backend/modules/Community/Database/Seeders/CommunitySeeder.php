@@ -4,7 +4,6 @@ namespace Modules\Community\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Modules\Community\Models\CommunityEvent;
-use Modules\Community\Models\GalleryItem;
 use Modules\Community\Models\Partner;
 use Modules\Community\Models\Question;
 use Modules\Community\Models\Testimonial;
@@ -18,7 +17,7 @@ class CommunitySeeder extends Seeder
     public function run(): void
     {
         $admin = User::query()->where('email', 'admin@jilouljadid.com')->first()
-            ?? User::query()->where('email', 'admin@nujumalhuda.com')->first()
+            ?? User::query()->where('email', 'admin@jilouljadid.com')->first()
             ?? User::query()->first();
 
         if (!$admin) {
@@ -38,9 +37,9 @@ class CommunitySeeder extends Seeder
                     'ar' => 'كيف أنضم إلى قسم من الحركة؟',
                 ],
                 'answer_i18n' => [
-                    'fr' => 'Rendez-vous sur la page Communauté, choisissez une section (Jeunesse, Transmission, Service ou Unité) et envoyez votre demande.',
-                    'en' => 'Go to the Community page, choose a section (Youth, Transmission, Service or Unity) and send your request.',
-                    'ar' => 'اذهب إلى صفحة الجماعة، اختر قسماً وأرسل طلبك.',
+                    'fr' => 'Rendez-vous sur la page Communauté, choisissez la section principale Jiloul Jadid ou une section régionale (Dakar, Thiès, etc.) et envoyez votre demande.',
+                    'en' => 'Go to the Community page, choose the main Jiloul Jadid section or a regional section (Dakar, Thiès, etc.) and send your request.',
+                    'ar' => 'اذهب إلى صفحة الجماعة، اختر قسم جيلول جديد الرئيسي أو قسماً إقليمياً (داكار، تييس…) وأرسل طلبك.',
                 ],
                 'topics' => ['sections', 'communaute'],
             ],
@@ -107,48 +106,57 @@ class CommunitySeeder extends Seeder
 
         foreach ([
             [
-                'author_name' => 'Aïssatou Ndiaye',
-                'relation' => 'member',
+                'author_name' => 'Babacar Seck',
+                'relation' => 'Membre',
                 'content_i18n' => [
-                    'fr' => 'La section Jeunesse m’a permis de rencontrer des frères et sœurs engagés dans la même voie.',
-                    'en' => 'The Youth section helped me meet brothers and sisters committed to the same path.',
-                    'ar' => 'قسم الشباب أتاح لي لقاء إخوة وأخوات على نفس الطريق.',
+                    'fr' => 'Jiloul Jadid m’a donné un cadre clair pour servir la jeunesse et rester fidèle à la voie.',
+                    'en' => 'Jiloul Jadid gave me a clear framework to serve the youth and stay true to the path.',
+                    'ar' => 'منحني جيلول جديد إطاراً واضحاً لخدمة الشباب والثبات على الطريق.',
                 ],
             ],
             [
-                'author_name' => 'Moussa Fall',
-                'relation' => 'member',
+                'author_name' => 'Ibrahima Diankha',
+                'relation' => 'Membre',
                 'content_i18n' => [
-                    'fr' => 'Les sections et les événements du mouvement m’ont aidé à rester lié, même hors de Dakar.',
-                    'en' => 'The sections and events of the movement helped me stay connected, even outside Dakar.',
-                    'ar' => 'أقسام الحركة وفعالياتها أعانتني على البقاء مرتبطاً حتى خارج دكار.',
+                    'fr' => 'Dans le mouvement, j’ai trouvé des frères engagés, des actions concrètes et une vraie fraternité.',
+                    'en' => 'In the movement I found committed brothers, concrete action and true brotherhood.',
+                    'ar' => 'وجدت في الحركة إخوة ملتزمين وعملاً ملموساً وأخوة حقيقية.',
                 ],
             ],
             [
-                'author_name' => 'Fatou Ba',
-                'relation' => 'member',
+                'author_name' => 'Ibrahima Deme',
+                'relation' => 'Membre',
                 'content_i18n' => [
-                    'fr' => 'Imam Day et les journées du mouvement renforcent l’unité de la Fayda autour de Seydina Aliou Cissé.',
-                    'en' => 'Imam Day and the movement’s gatherings strengthen Fayda unity around Seydina Aliou Cissé.',
-                    'ar' => 'يوم الإمام ولقاءات الحركة تعزّز وحدة الفيضة حول سيدنا عليو سيسي.',
+                    'fr' => 'Les sections et les événements de Jiloul Jadid m’aident à avancer, ici à Dakar comme ailleurs.',
+                    'en' => 'Jiloul Jadid’s sections and events help me move forward, in Dakar and beyond.',
+                    'ar' => 'أقسام جيلول جديد وفعالياته تعينني على التقدم، في دكار وخارجها.',
                 ],
             ],
             [
-                'author_name' => 'Ibrahima Diop',
-                'relation' => 'member',
+                'author_name' => 'Imam Assane Cissé Gueye',
+                'relation' => 'Imam',
                 'content_i18n' => [
-                    'fr' => 'La section Service nous pousse à agir concrètement pour les nouvelles générations.',
-                    'en' => 'The Service section pushes us to act concretely for the new generations.',
-                    'ar' => 'قسم الخدمة يدفعنا للعمل الملموس من أجل الأجيال الجديدة.',
+                    'fr' => 'Ce mouvement porte l’esprit de la Fayda auprès des nouvelles générations, avec sérieux et lumière.',
+                    'en' => 'This movement carries the spirit of the Fayda to new generations, with seriousness and light.',
+                    'ar' => 'تحمل هذه الحركة روح الفيضة إلى الأجيال الجديدة، بجدية ونور.',
                 ],
             ],
             [
-                'author_name' => 'Marième Sarr',
-                'relation' => 'member',
+                'author_name' => 'Yacine Cissé',
+                'relation' => 'Membre',
                 'content_i18n' => [
-                    'fr' => 'Les directs et la médiathèque nous relient à la vie du mouvement, même à distance.',
-                    'en' => 'Lives and the media library keep us connected to the movement, even from afar.',
-                    'ar' => 'البث المباشر والمكتبة الإعلامية تربطنا بالحركة حتى عن بعد.',
+                    'fr' => 'Avec Jiloul Jadid, on apprend à unir les rangs et à servir autour de Seydina Aliou Cissé.',
+                    'en' => 'With Jiloul Jadid we learn to unite the ranks and to serve around Seydina Aliou Cissé.',
+                    'ar' => 'مع جيلول جديد نتعلم توحيد الصفوف والخدمة حول سيدنا عليو سيسي.',
+                ],
+            ],
+            [
+                'author_name' => 'Sophie Sow',
+                'relation' => 'Membre',
+                'content_i18n' => [
+                    'fr' => 'Jiloul Jadid m’a appris à m’engager avec les sœurs et à vivre la voie au quotidien.',
+                    'en' => 'Jiloul Jadid taught me to engage with the sisters and to live the path every day.',
+                    'ar' => 'علمني جيلول جديد الالتزام مع الأخوات وعيش الطريق يومياً.',
                 ],
             ],
         ] as $row) {
@@ -211,146 +219,10 @@ class CommunitySeeder extends Seeder
             );
         }
 
-        $extraGroups = [
-            [
-                'slug' => 'dahira-jeunes-nujum',
-                'name' => [
-                    'fr' => 'Dahira des jeunes',
-                    'en' => 'Youth dahira',
-                    'ar' => 'دائرة الشباب',
-                ],
-                'description' => [
-                    'fr' => 'Cercle des jeunes du centre : lecture, service et sorties.',
-                    'en' => 'Youth circle of the centre: reading, service and outings.',
-                    'ar' => 'حلقة شباب المركز: قراءة وخدمة وخرجات.',
-                ],
-                'weekday' => 6,
-            ],
-            [
-                'slug' => 'dahira-femmes-nujum',
-                'name' => [
-                    'fr' => 'Dahira des sœurs',
-                    'en' => 'Sisters’ dahira',
-                    'ar' => 'دائرة الأخوات',
-                ],
-                'description' => [
-                    'fr' => 'Espace des sœurs : formation, entraide et préparation du Ramadan.',
-                    'en' => 'Sisters’ space: training, mutual aid and Ramadan preparation.',
-                    'ar' => 'فضاء الأخوات: تكوين وتعاون واستعداد لرمضان.',
-                ],
-                'weekday' => 3,
-            ],
-        ];
-
-        foreach ($extraGroups as $groupData) {
-            $organization = Organization::query()->where('slug', $groupData['slug'])->first() ?? new Organization();
-            $organization->type = OrganizationType::DAHIRA;
-            $organization->slug = $groupData['slug'];
-            $organization->country = 'SN';
-            $organization->city = 'Dakar';
-            $organization->is_active = true;
-            $organization->setTranslations('name', $groupData['name']);
-            $organization->save();
-
-            DahiraGroup::updateOrCreate(
-                ['organization_id' => $organization->id],
-                [
-                    'name_i18n' => $groupData['name'],
-                    'description_i18n' => $groupData['description'],
-                    'meeting_weekday' => $groupData['weekday'],
-                    'location' => 'Institut Jiloul Jadid, Dakar',
-                    'is_active' => true,
-                ]
-            );
-        }
-
-        // Ensure the main dahira from DahiraSeeder exists too.
+        // Sections = Jiloul Jadid (principale) + sections régionales (DahiraSeeder).
         $this->call(\Modules\Dahira\Database\Seeders\DahiraSeeder::class);
 
-        foreach ([
-            [
-                'kind' => 'photo',
-                'event_name' => 'Hadara Jumma',
-                'media_url' => '/brand/slide-zawiya-soir.png',
-                'caption_i18n' => [
-                    'fr' => 'Hadara du vendredi à la zawiya',
-                    'en' => 'Friday hadara at the zawiya',
-                    'ar' => 'حضرة الجمعة في الزاوية',
-                ],
-                'taken_on' => now()->subDays(3)->toDateString(),
-            ],
-            [
-                'kind' => 'photo',
-                'event_name' => 'Ouverture de l’année scolaire',
-                'media_url' => '/brand/slide-academique.jpg',
-                'caption_i18n' => [
-                    'fr' => 'Cérémonie d’ouverture des cours',
-                    'en' => 'Opening ceremony of classes',
-                    'ar' => 'حفل افتتاح الدروس',
-                ],
-                'taken_on' => now()->subDays(20)->toDateString(),
-            ],
-            [
-                'kind' => 'photo',
-                'event_name' => 'Prière du vendredi',
-                'media_url' => '/brand/slide-zawiya-mihrab.png',
-                'caption_i18n' => [
-                    'fr' => 'Ambiance de la zawiya',
-                    'en' => 'Atmosphere of the zawiya',
-                    'ar' => 'أجواء الزاوية',
-                ],
-                'taken_on' => now()->subDays(10)->toDateString(),
-            ],
-            [
-                'kind' => 'video',
-                'event_name' => 'Khutba du vendredi',
-                'media_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                'thumbnail_url' => '/brand/slide-priere.jpg',
-                'caption_i18n' => [
-                    'fr' => 'Extrait de la khutba',
-                    'en' => 'Excerpt from the khutba',
-                    'ar' => 'مقتطف من الخطبة',
-                ],
-                'taken_on' => now()->subDays(7)->toDateString(),
-            ],
-            [
-                'kind' => 'video',
-                'event_name' => 'Leçon de Coran',
-                'media_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                'thumbnail_url' => '/brand/intro-lecon.jpg',
-                'caption_i18n' => [
-                    'fr' => 'Cours filé en studio',
-                    'en' => 'Studio lesson recording',
-                    'ar' => 'تسجيل درس في الاستوديو',
-                ],
-                'taken_on' => now()->subDays(14)->toDateString(),
-            ],
-            [
-                'kind' => 'photo',
-                'event_name' => 'Gamou',
-                'media_url' => '/brand/slide-actualites.jpg',
-                'caption_i18n' => [
-                    'fr' => 'Temps fort du Gamou au centre',
-                    'en' => 'Highlight of Gamou at the centre',
-                    'ar' => 'لحظة مميزة من الغامو في المركز',
-                ],
-                'taken_on' => now()->subDays(40)->toDateString(),
-            ],
-        ] as $row) {
-            GalleryItem::updateOrCreate(
-                [
-                    'kind' => $row['kind'],
-                    'event_name' => $row['event_name'],
-                    'media_url' => $row['media_url'],
-                ],
-                [
-                    'caption_i18n' => $row['caption_i18n'],
-                    'thumbnail_url' => $row['thumbnail_url'] ?? null,
-                    'taken_on' => $row['taken_on'],
-                    'is_public' => true,
-                ]
-            );
-        }
+        // Médiathèque : plus de photos/vidéos de démo (contenu BO / sync événements uniquement).
 
         $this->command?->info('✅ Communauté synchronisée.');
     }

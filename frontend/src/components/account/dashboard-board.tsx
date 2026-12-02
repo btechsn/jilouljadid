@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { PageHeading } from "@/components/layout/page-heading";
@@ -8,7 +8,7 @@ import { useRouter } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import { readEditorial } from "@/lib/editorial";
 import { useAuth } from "@/hooks/useAuth";
-import { useProgressPortal, type PortalStudent, type ProgressStep } from "@/hooks/useProgressPortal";
+import type { PortalStudent, ProgressStep } from "@/hooks/useProgressPortal";
 import {
   useDahiraGroup,
   type DahiraMeetingItem,
@@ -16,32 +16,33 @@ import {
   type DahiraScheduleItem,
 } from "@/hooks/useDahiraGroup";
 import { cn } from "@/lib/utils";
-import { AlertSection, LessonSection } from "@/components/account/account-extras";
+import { AlertSection } from "@/components/account/account-extras";
+import { MemberChatPanel } from "@/components/account/member-chat";
+import { MembershipCardPanel } from "@/components/account/membership-card";
+import { CARD_COUNTRIES } from "@/lib/card-countries";
 
 const ADMIN_URL =
   process.env.NEXT_PUBLIC_ADMIN_URL || "http://127.0.0.1:8000/jj/administration";
 
 const KNOWN_ROLES = [
   "admin",
-  "director",
+  "coordinator",
   "secretary",
-  "teacher",
-  "academic_admin",
-  "dahira_muqaddam",
-  "dahira_secretary",
-  "dahira_treasurer",
-  "dahira_member",
+  "media",
+  "section_lead",
+  "section_secretary",
+  "section_treasurer",
+  "section_member",
 ] as const;
 
 const PANEL_ROLES = new Set<string>([
   "admin",
-  "director",
+  "coordinator",
   "secretary",
-  "teacher",
-  "academic_admin",
-  "dahira_muqaddam",
-  "dahira_secretary",
-  "dahira_treasurer",
+  "media",
+  "section_lead",
+  "section_secretary",
+  "section_treasurer",
 ]);
 
 function opensAdmin(user: { is_staff?: boolean; roles?: string[] } | null | undefined): boolean {
@@ -58,7 +59,7 @@ function i18nText(field: Record<string, string> | string | undefined | null, loc
   return readEditorial(field, locale).text;
 }
 
-type SectionId = "profile" | "lesson" | "alerts" | "children" | "progress" | "dahira" | "staff";
+type SectionId = "profile" | "card" | "alerts" | "chat" | "dahira";
 
 type PaymentContacts = { wave?: string; orange_money?: string };
 
@@ -69,6 +70,7 @@ export function DashboardBoard() {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
   const [section, setSection] = useState<SectionId>("profile");
+  const [chatUnread, setChatUnread] = useState(0);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -76,20 +78,33 @@ export function DashboardBoard() {
     }
   }, [loading, user, router]);
 
-  const needsProgress = !!user; // on tente toujours : le portail renvoie au moins soi-même si pertinent.
-  const { students, loading: portalLoading } = useProgressPortal(needsProgress);
+  useEffect(() => {
+    if (!user) return;
+    let ignore = false;
+    const pull = async () => {
+      try {
+        const response = await api.get("/community/discussions");
+        if (ignore) return;
+        const total = Number((response as any)?.meta?.unread_total ?? 0);
+        setChatUnread(Number.isFinite(total) ? total : 0);
+      } catch {
+        /* ignore */
+      }
+    };
+    void pull();
+    const timer = window.setInterval(() => void pull(), 15000);
+    return () => {
+      ignore = true;
+      window.clearInterval(timer);
+    };
+  }, [user]);
 
-  const selfEntry = useMemo(() => students.find((s) => s.is_self), [students]);
-  const wardEntries = useMemo(() => students.filter((s) => !s.is_self), [students]);
-
-  const menu: { id: SectionId; label: string; show: boolean }[] = [
+  const menu: { id: SectionId; label: string; show: boolean; badge?: number }[] = [
     { id: "profile", label: t("sectionProfile"), show: true },
-    { id: "lesson", label: t("sectionLesson"), show: true },
+    { id: "card", label: t("sectionCard"), show: true },
+    { id: "chat", label: t("sectionChat"), show: true, badge: chatUnread },
     { id: "alerts", label: t("sectionAlerts"), show: true },
-    { id: "children", label: t("sectionChildren"), show: !!user?.is_guardian },
-    { id: "progress", label: t("sectionProgress"), show: !!selfEntry?.steps?.length },
     { id: "dahira", label: t("sectionDahira"), show: !!user?.is_dahira_member },
-    { id: "staff", label: t("sectionStaff"), show: opensAdmin(user) },
   ];
 
   if (loading || !user) {
@@ -145,11 +160,21 @@ export function DashboardBoard() {
                           type="button"
                           onClick={() => setSection(item.id)}
                           className={cn(
-                            "block w-full px-5 py-3.5 text-start text-sm font-semibold transition",
+                            "flex w-full items-center justify-between gap-2 px-5 py-3.5 text-start text-sm font-semibold transition",
                             section === item.id ? "bg-brand-800 text-white" : "text-content hover:bg-[#f8f9fa]",
                           )}
                         >
-                          {item.label}
+                          <span>{item.label}</span>
+                          {item.badge && item.badge > 0 ? (
+                            <span
+                              className={cn(
+                                "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold",
+                                section === item.id ? "bg-gold-300 text-brand-950" : "bg-brand-800 text-white",
+                              )}
+                            >
+                              {item.badge > 99 ? "99+" : item.badge}
+                            </span>
+                          ) : null}
                         </button>
                       </li>
                     ))}
@@ -181,18 +206,14 @@ export function DashboardBoard() {
             <div className="rounded-3xl bg-white p-6 shadow-xl shadow-brand-950/5 ring-1 ring-black/5 sm:p-8">
               {section === "profile" ? (
                 <ProfileSection user={user} t={t} locale={locale} />
-              ) : section === "lesson" ? (
-                <LessonSection locale={locale} />
+              ) : section === "card" ? (
+                <MembershipCardPanel user={user} />
+              ) : section === "chat" ? (
+                <MemberChatPanel onUnreadChange={setChatUnread} />
               ) : section === "alerts" ? (
                 <AlertSection />
-              ) : section === "children" ? (
-                <ChildrenSection user={user} students={wardEntries} loading={portalLoading} t={t} locale={locale} />
-              ) : section === "progress" ? (
-                <ProgressSection steps={selfEntry?.steps ?? []} loading={portalLoading} t={t} locale={locale} />
               ) : section === "dahira" ? (
                 <DahiraSection t={t} locale={locale} />
-              ) : section === "staff" ? (
-                <StaffSection t={t} adminUrl={ADMIN_URL} />
               ) : null}
             </div>
           </div>
@@ -202,8 +223,30 @@ export function DashboardBoard() {
   );
 }
 
+function formatCardDate(value: string | null | undefined): string {
+  if (!value) return "";
+  const date = new Date(value.includes("T") ? value : `${value}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return value;
+  const d = String(date.getDate()).padStart(2, "0");
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const y = date.getFullYear();
+  return `${d}/${m}/${y}`;
+}
+
 const FIELD =
   "h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm text-content outline-none transition placeholder:text-content-secondary/70 focus:border-brand-500 focus:ring-2 focus:ring-gold-300/50";
+
+const READONLY_FIELD =
+  "mt-1 h-11 w-full cursor-default rounded-xl border border-black/10 bg-[#eef0f2] px-3 text-sm text-content-secondary outline-none";
+
+function profilePhotoUrl(user: NonNullable<ReturnType<typeof useAuth>["user"]>): string | null {
+  if (user.avatar_url && !user.avatar_url.startsWith("data:")) return user.avatar_url;
+  if (user.avatar) {
+    if (user.avatar.startsWith("http") || user.avatar.startsWith("/")) return user.avatar;
+    return `/storage/${user.avatar}`;
+  }
+  return null;
+}
 
 function ProfileSection({
   user,
@@ -214,17 +257,35 @@ function ProfileSection({
   t: ReturnType<typeof useTranslations>;
   locale: string;
 }) {
-  const { updateProfile } = useAuth();
+  const { updateProfile, updateAvatar, changePassword } = useAuth();
   const router = useRouter();
+  const firstNameEditable = !String(user?.first_name ?? "").trim();
+  const lastNameEditable = !String(user?.last_name ?? "").trim();
+  const emailEditable = !String(user?.email ?? "").trim();
+  const phoneEditable = !String(user?.phone ?? "").trim();
   const [firstName, setFirstName] = useState(user?.first_name ?? "");
   const [lastName, setLastName] = useState(user?.last_name ?? "");
+  const [email, setEmail] = useState(user?.email ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [profileLocale, setProfileLocale] = useState(user?.locale || locale);
+  const [birthDate, setBirthDate] = useState(user?.birth_date ?? "");
+  const [birthPlace, setBirthPlace] = useState(user?.birth_place ?? "");
+  const [cardFonction, setCardFonction] = useState(user?.card_fonction ?? "");
+  const [cardCountry, setCardCountry] = useState(user?.card_country || "SN");
   const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [passwordBusy, setPasswordBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   if (!user) return null;
+
+  const photo = profilePhotoUrl(user);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -233,10 +294,15 @@ function ProfileSection({
     setError("");
     try {
       await updateProfile({
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
-        phone: phone.trim() || null,
         locale: profileLocale,
+        ...(firstNameEditable ? { first_name: firstName.trim() } : {}),
+        ...(lastNameEditable ? { last_name: lastName.trim() } : {}),
+        ...(phoneEditable ? { phone: phone.trim() || null } : {}),
+        ...(emailEditable ? { email: email.trim() } : {}),
+        birth_date: birthDate.trim() || null,
+        birth_place: birthPlace.trim() || null,
+        card_fonction: cardFonction.trim() || null,
+        card_country: cardCountry || "SN",
       });
       setMessage(t("profileSaved"));
       if (profileLocale !== locale && (profileLocale === "fr" || profileLocale === "en" || profileLocale === "ar")) {
@@ -251,46 +317,362 @@ function ProfileSection({
     }
   };
 
+  const onPhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setPhotoBusy(true);
+    setMessage("");
+    setError("");
+    try {
+      await updateAvatar(file);
+      setMessage(t("avatarSaved"));
+    } catch (err: unknown) {
+      const detail = err as { message?: string; data?: { errors?: Record<string, string[]> } };
+      const firstFieldError = detail.data?.errors ? Object.values(detail.data.errors)[0]?.[0] : undefined;
+      setError(firstFieldError || detail.message || t("avatarError"));
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const submitPassword = async (event: FormEvent) => {
+    event.preventDefault();
+    setPasswordBusy(true);
+    setPasswordMessage("");
+    setPasswordError("");
+    try {
+      await changePassword({
+        current_password: currentPassword,
+        password: newPassword,
+        password_confirmation: confirmPassword,
+      });
+      setPasswordMessage(t("passwordSaved"));
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err: unknown) {
+      const detail = err as { message?: string; data?: { errors?: Record<string, string[]> } };
+      const firstFieldError = detail.data?.errors ? Object.values(detail.data.errors)[0]?.[0] : undefined;
+      setPasswordError(firstFieldError || detail.message || t("passwordError"));
+    } finally {
+      setPasswordBusy(false);
+    }
+  };
+
+  const lockedField = READONLY_FIELD;
+
   return (
-    <form onSubmit={submit}>
-      <h2 className="font-sans text-2xl font-extrabold text-content">{t("sectionProfile")}</h2>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("firstName")}</span>
-          <input className={`${FIELD} mt-1`} value={firstName} onChange={(event) => setFirstName(event.target.value)} required />
-        </label>
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("lastName")}</span>
-          <input className={`${FIELD} mt-1`} value={lastName} onChange={(event) => setLastName(event.target.value)} required />
-        </label>
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("email")}</span>
-          <input className={`${FIELD} mt-1 bg-[#f3f4f6]`} value={user.email || "—"} readOnly />
-          <span className="mt-1 block text-xs text-content-secondary">{t("emailReadOnly")}</span>
-        </label>
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("phone")}</span>
-          <input className={`${FIELD} mt-1`} value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" />
-        </label>
-        <label className="block sm:col-span-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("localeLabel")}</span>
-          <select className={`${FIELD} mt-1`} value={profileLocale} onChange={(event) => setProfileLocale(event.target.value)}>
-            <option value="fr">{t("localeFr")}</option>
-            <option value="en">{t("localeEn")}</option>
-            <option value="ar">{t("localeAr")}</option>
-          </select>
-        </label>
-      </div>
-      {message ? <p className="mt-4 text-sm font-semibold text-brand-800">{message}</p> : null}
-      {error ? <p className="mt-4 text-sm font-semibold text-red-700">{error}</p> : null}
-      <button
-        type="submit"
-        disabled={busy}
-        className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand-900 px-6 text-xs font-semibold uppercase tracking-wide text-white hover:bg-brand-800 disabled:opacity-60"
-      >
-        {busy ? t("savingProfile") : t("saveProfile")}
-      </button>
-    </form>
+    <div className="space-y-8">
+      <form onSubmit={submit}>
+        <h2 className="font-sans text-2xl font-extrabold text-content">{t("sectionProfile")}</h2>
+        <p className="mt-2 text-sm text-content-secondary">{t("profileLockedHint")}</p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-[#f8f9fa] p-4 ring-1 ring-black/5">
+          <div className="size-20 overflow-hidden rounded-full border-2 border-gold-300 bg-white shadow-sm">
+            {photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={photo} alt="" className="size-full object-cover" />
+            ) : (
+              <div className="flex size-full items-center justify-center text-sm font-bold text-content-secondary">
+                {(user.first_name?.[0] || "?").toUpperCase()}
+              </div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-content">{t("avatarLabel")}</p>
+            <p className="mt-1 text-xs text-content-secondary">{t("avatarHint")}</p>
+            <label className="mt-3 inline-flex cursor-pointer items-center justify-center rounded-full bg-brand-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white hover:bg-brand-800">
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                disabled={photoBusy}
+                onChange={(event) => void onPhotoChange(event)}
+              />
+              {photoBusy ? t("avatarUploading") : t("avatarChoose")}
+            </label>
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("firstName")}</span>
+            <input
+              className={firstNameEditable ? `${FIELD} mt-1` : lockedField}
+              value={firstNameEditable ? firstName : user.first_name || "—"}
+              onChange={(event) => setFirstName(event.target.value)}
+              readOnly={!firstNameEditable}
+              required={firstNameEditable}
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("lastName")}</span>
+            <input
+              className={lastNameEditable ? `${FIELD} mt-1` : lockedField}
+              value={lastNameEditable ? lastName : user.last_name || "—"}
+              onChange={(event) => setLastName(event.target.value)}
+              readOnly={!lastNameEditable}
+              required={lastNameEditable}
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("email")}</span>
+            {emailEditable ? (
+              <>
+                <input
+                  className={`${FIELD} mt-1`}
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder={t("emailPh")}
+                  required
+                  autoComplete="email"
+                />
+                <span className="mt-1 block text-xs text-content-secondary">{t("emailAddHint")}</span>
+              </>
+            ) : (
+              <input className={lockedField} value={user.email || "—"} readOnly />
+            )}
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("phone")}</span>
+            {phoneEditable ? (
+              <input
+                className={`${FIELD} mt-1`}
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                inputMode="tel"
+              />
+            ) : (
+              <input className={lockedField} value={user.phone || "—"} readOnly />
+            )}
+          </label>
+          <label className="block sm:col-span-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("localeLabel")}</span>
+            <select className={`${FIELD} mt-1`} value={profileLocale} onChange={(event) => setProfileLocale(event.target.value)}>
+              <option value="fr">{t("localeFr")}</option>
+              <option value="en">{t("localeEn")}</option>
+              <option value="ar">{t("localeAr")}</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="mt-8 border-t border-black/5 pt-6">
+          <h3 className="font-sans text-xl font-extrabold text-content">{t("sectionCard")}</h3>
+          <p className="mt-2 text-sm text-content-secondary">{t("cardFieldsHint")}</p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("cardBirthDate")}</span>
+              <input
+                className={`${FIELD} mt-1`}
+                type="date"
+                value={birthDate}
+                onChange={(event) => setBirthDate(event.target.value)}
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("cardPlace")}</span>
+              <input
+                className={`${FIELD} mt-1`}
+                value={birthPlace}
+                onChange={(event) => setBirthPlace(event.target.value)}
+                placeholder={t("cardPlacePh")}
+                maxLength={180}
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("cardFonction")}</span>
+              <input
+                className={`${FIELD} mt-1`}
+                value={cardFonction}
+                onChange={(event) => setCardFonction(event.target.value)}
+                placeholder={t("cardFonctionPh")}
+                maxLength={120}
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("cardCountry")}</span>
+              <select
+                className={`${FIELD} mt-1`}
+                value={cardCountry}
+                onChange={(event) => setCardCountry(event.target.value)}
+              >
+                {CARD_COUNTRIES.map((country) => (
+                  <option key={country.code} value={country.code}>
+                    {country.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("cardJoined")}</span>
+              <input
+                className={READONLY_FIELD}
+                value={formatCardDate(user.card_joined_at) || "—"}
+                readOnly
+                tabIndex={-1}
+                aria-readonly="true"
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("cardNumber")}</span>
+              <input
+                className={READONLY_FIELD}
+                value={user.membership_number || "—"}
+                readOnly
+                tabIndex={-1}
+                aria-readonly="true"
+              />
+            </label>
+          </div>
+        </div>
+
+        {message ? <p className="mt-4 text-sm font-semibold text-brand-800">{message}</p> : null}
+        {error ? <p className="mt-4 text-sm font-semibold text-red-700">{error}</p> : null}
+        <button
+          type="submit"
+          disabled={busy}
+          className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand-900 px-6 text-xs font-semibold uppercase tracking-wide text-white hover:bg-brand-800 disabled:opacity-60"
+        >
+          {busy ? t("savingProfile") : t("saveProfile")}
+        </button>
+      </form>
+
+      <form onSubmit={(event) => void submitPassword(event)} className="border-t border-black/5 pt-8">
+        <h3 className="font-sans text-xl font-extrabold text-content">{t("passwordTitle")}</h3>
+        <p className="mt-2 text-sm text-content-secondary">{t("passwordHint")}</p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <label className="block sm:col-span-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("currentPassword")}</span>
+            <input
+              className={`${FIELD} mt-1`}
+              type="password"
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              required
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("newPassword")}</span>
+            <input
+              className={`${FIELD} mt-1`}
+              type="password"
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              minLength={8}
+              required
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("passwordConfirmation")}</span>
+            <input
+              className={`${FIELD} mt-1`}
+              type="password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              minLength={8}
+              required
+            />
+          </label>
+        </div>
+        {passwordMessage ? <p className="mt-4 text-sm font-semibold text-brand-800">{passwordMessage}</p> : null}
+        {passwordError ? <p className="mt-4 text-sm font-semibold text-red-700">{passwordError}</p> : null}
+        <button
+          type="submit"
+          disabled={passwordBusy}
+          className="mt-6 inline-flex h-11 items-center justify-center rounded-full border border-brand-900 px-6 text-xs font-semibold uppercase tracking-wide text-brand-900 hover:bg-brand-900 hover:text-white disabled:opacity-60"
+        >
+          {passwordBusy ? t("passwordSaving") : t("passwordSubmit")}
+        </button>
+      </form>
+
+      <DeleteAccountSection t={t} />
+    </div>
+  );
+}
+
+function DeleteAccountSection({ t }: { t: ReturnType<typeof useTranslations> }) {
+  const { deleteAccount } = useAuth();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await deleteAccount(password);
+      router.replace("/accueil");
+    } catch (err: unknown) {
+      const detail = err as { message?: string; data?: { errors?: Record<string, string[]> } };
+      const firstFieldError = detail.data?.errors ? Object.values(detail.data.errors)[0]?.[0] : undefined;
+      setError(firstFieldError || detail.message || t("deleteAccountError"));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="rounded-2xl border border-red-200 bg-red-50/60 p-5">
+      <h3 className="font-sans text-xl font-extrabold text-red-800">{t("deleteAccountTitle")}</h3>
+      <p className="mt-2 text-sm text-content-secondary">{t("deleteAccountHint")}</p>
+      {!open ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="mt-4 inline-flex h-11 items-center justify-center rounded-full border border-red-700 px-6 text-xs font-semibold uppercase tracking-wide text-red-700 hover:bg-red-700 hover:text-white"
+        >
+          {t("deleteAccountOpen")}
+        </button>
+      ) : (
+        <form onSubmit={(event) => void submit(event)} className="mt-4 space-y-4">
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t("currentPassword")}</span>
+            <input
+              className={`${FIELD} mt-1`}
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+          </label>
+          <label className="flex items-start gap-2 text-sm text-content">
+            <input type="checkbox" className="mt-1" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
+            <span>{t("deleteAccountConfirm")}</span>
+          </label>
+          {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="submit"
+              disabled={busy || !confirmed || !password}
+              className="inline-flex h-11 items-center justify-center rounded-full bg-red-700 px-6 text-xs font-semibold uppercase tracking-wide text-white hover:bg-red-800 disabled:opacity-50"
+            >
+              {busy ? t("deleteAccountBusy") : t("deleteAccountSubmit")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setPassword("");
+                setConfirmed(false);
+                setError("");
+              }}
+              className="inline-flex h-11 items-center justify-center rounded-full px-4 text-xs font-semibold uppercase tracking-wide text-content-secondary hover:text-content"
+            >
+              {t("deleteAccountCancel")}
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }
 
@@ -815,19 +1197,3 @@ function ScheduleRow({
   );
 }
 
-function StaffSection({ t, adminUrl }: { t: ReturnType<typeof useTranslations>; adminUrl: string }) {
-  return (
-    <div>
-      <h2 className="font-sans text-2xl font-extrabold text-content">{t("sectionStaff")}</h2>
-      <p className="mt-3 text-sm leading-relaxed text-content-secondary">{t("sectionStaffLede")}</p>
-      <a
-        href={adminUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand-900 px-6 text-xs font-semibold uppercase tracking-wide text-white hover:bg-brand-800"
-      >
-        {t("goToAdmin")} ↗
-      </a>
-    </div>
-  );
-}

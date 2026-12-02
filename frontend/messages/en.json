@@ -26,8 +26,8 @@
     "hadith": "Hadith of the day",
     "live": "Live",
     "contributions": "Contribution reminders",
-    "notificationsInbox": "Received reminders",
-    "noContributionNotifications": "No notifications yet.",
+    "notificationsInbox": "Received messages",
+    "noContributionNotifications": "No notifications yet. Discussions are in Community.",
     "markRead": "Mark as read",
     "notificationReadError": "Could not update this notification.",
     "close": "Close",
@@ -41,7 +41,7 @@
     "installChrome": "This page is open in an app that cannot install it. Open it in Chrome, then tap the gold button.",
     "installOpenChrome": "Open in Chrome",
     "installStarted": "Confirmed. The Jiloul Jadid icon is on the phone’s home screen. The app then opens on the site’s home page.",
-    "alertsLede": "Everything starts off. Turn on only what you want to receive.",
+    "alertsLede": "Turn on only what you want: announcements, live, discussions and contributions.",
     "alertsOn": "On",
     "alertsOff": "Off",
     "alertsDenied": "The browser refused notifications.",
@@ -51,7 +51,8 @@
     "lessonCached": "This lesson, its audio and its documents are saved on this device.",
     "lessonOffline": "You are offline. This is the lesson saved on this device.",
     "lessonAudio": "Audio",
-    "lessonFile": "Open the document"
+    "lessonFile": "Open the document",
+    "community": "Discussions & community"
   },
   "search": {
     "title": "Search",
@@ -88,7 +89,7 @@
   },
   "nav": {
     "home": "Home",
-    "about": "About",
+    "about": "Home",
     "programs": "Programs",
     "mosque": "Mosque",
     "live": "Live",
@@ -149,23 +150,51 @@
     "memberSince": "Member since {date}",
     "welcome": "Hello {name}",
     "sectionProfile": "My profile",
+    "sectionCard": "Membership card",
+    "cardTitle": "Membership card",
+    "cardBadge": "Membership card",
+    "cardReady": "Your card is ready. You can print it.",
+    "cardLocked": "Preview only — printing is not authorised yet.",
+    "cardLockedHint": "Pay for your card online: it is generated and printable as soon as the payment is confirmed.",
+    "cardPrint": "Print / download PDF",
+    "cardFullName": "Full name",
+    "cardBirthDate": "Date of birth",
+    "cardPlace": "Place",
+    "cardNumber": "Member no.",
+    "cardFonction": "Role",
+    "cardJoined": "Join date",
     "sectionLesson": "My lesson",
     "sectionAlerts": "Notifications",
     "saveProfile": "Save",
     "savingProfile": "Saving…",
     "profileSaved": "Profile updated.",
     "profileError": "The profile could not be saved.",
+    "avatarLabel": "Profile photo",
+    "avatarHint": "Also used on your membership card. JPEG, PNG or WebP, 4 MB max.",
+    "avatarChoose": "Choose a photo",
+    "avatarUploading": "Uploading…",
+    "avatarSaved": "Photo updated.",
+    "avatarError": "The photo could not be uploaded.",
+    "passwordTitle": "Password",
+    "passwordHint": "Choose a password with at least 8 characters.",
+    "currentPassword": "Current password",
+    "passwordSubmit": "Change password",
+    "passwordSaving": "Updating…",
+    "passwordSaved": "Password updated.",
+    "passwordError": "The password could not be changed.",
     "emailReadOnly": "The email address cannot be changed from this page.",
+    "emailAddHint": "Add your email: it will be used for sign-in and invitations.",
+    "profileLockedHint": "First name, last name, email and phone can only be set when they are still empty.",
     "localeLabel": "Language",
     "localeFr": "French",
     "localeEn": "English",
     "localeAr": "Arabic",
     "sectionChildren": "My children's progress",
     "sectionProgress": "My progress",
-    "sectionDahira": "My dahira",
+    "sectionDahira": "My section",
     "sectionStaff": "Administration area",
     "teacherConsole": "Teacher console",
-    "sectionStaffLede": "You have a role in the team. Full management happens in the administration.",
+    "sectionStaffLede": "You have a team role at Jiloul Jadid. Full management is in the admin panel.",
     "noChildren": "No child linked to your account yet.",
     "noProgress": "No progress tracking yet.",
     "dossierTitle": "Enrolment files",
@@ -217,15 +246,55 @@
     "certificateCode": "Certificate {code}",
     "roles": {
       "admin": "Administrator",
-      "director": "Director",
-      "secretary": "Secretary",
-      "teacher": "Teacher",
-      "academic_admin": "Academic lead",
-      "dahira_muqaddam": "Muqaddam",
-      "dahira_secretary": "Dahira secretary",
-      "dahira_treasurer": "Treasurer",
-      "dahira_member": "Member"
-    }
+      "coordinator": "National coordinator",
+      "secretary": "Secretary general",
+      "media": "Communications & media",
+      "section_lead": "Section lead",
+      "section_secretary": "Section secretary",
+      "section_treasurer": "Section treasurer",
+      "section_member": "Section member"
+    },
+    "sectionChat": "Discussions",
+    "sectionChatLedeMember": "Section rooms and private messages: chat live, badge for unread.",
+    "sectionChatLedeGuest": "Join a section to chat with members. Meanwhile you can browse the community.",
+    "openDiscussions": "Open discussions",
+    "openCommunity": "View community",
+    "chatEmptyRooms": "No rooms yet. Join a section or message a member.",
+    "chatNoMessages": "No messages yet. Write the first one.",
+    "chatLiveHint": "Section conversation",
+    "chatDirectHint": "Private conversation",
+    "chatKindSection": "Section",
+    "chatKindDirect": "Private",
+    "chatNewDirect": "Message a member",
+    "chatCancelDirect": "Close",
+    "chatFindMember": "Find a member",
+    "chatFindMemberPlaceholder": "First or last name…",
+    "chatNoMembers": "No members found in your sections.",
+    "chatPlaceholder": "Write a message…",
+    "chatSend": "Send",
+    "chatLoadError": "Could not load discussions.",
+    "chatSendError": "The message could not be sent.",
+    "chatDirectError": "Could not open the private chat.",
+    "impersonatingAs": "Viewing account as {name}",
+    "leaveImpersonation": "Leave impersonation",
+    "cardPrintDuplexHint": "Prints as 2 pages (front then back). Enable duplex / double-sided printing on your printer.",
+    "cardFieldsHint": "Enter birth date, place, role and country. Number and join date are set on approval.",
+    "cardPlacePh": "e.g. Medina Baye Kaolack",
+    "cardFonctionPh": "e.g. Member, Religious Guide…",
+    "cardNumberHint": "Assigned automatically when the card is activated.",
+    "cardJoinedHint": "Set automatically when an admin, secretary or treasurer activates the card.",
+    "cardCountry": "Country",
+    "cardPayCta": "Pay for my card · {amount}",
+    "cardPayPending": "Your request is recorded: the office confirms your payment and then activates your card.",
+    "cardPayPendingCta": "View my request",
+    "deleteAccountTitle": "Delete my account",
+    "deleteAccountHint": "Your account, membership card, memberships and messages will be permanently deleted. Payments already made remain in the association's accounts.",
+    "deleteAccountOpen": "Delete my account",
+    "deleteAccountConfirm": "I understand this deletion is immediate and permanent.",
+    "deleteAccountSubmit": "Delete permanently",
+    "deleteAccountBusy": "Deleting…",
+    "deleteAccountCancel": "Cancel",
+    "deleteAccountError": "Deletion failed. Please try again."
   },
   "announcements": {
     "title": "Announcements",
@@ -383,7 +452,9 @@
     }
   },
   "news": {
-    "errors": { "loading": "The news could not be loaded." },
+    "errors": {
+      "loading": "The news could not be loaded."
+    },
     "eyebrow": "Institute",
     "title": "News",
     "lede": "Announcements, teachings and life at Jiloul Jadid.",
@@ -424,7 +495,9 @@
     }
   },
   "live": {
-    "errors": { "loading": "Live streams could not be loaded." },
+    "errors": {
+      "loading": "Live streams could not be loaded."
+    },
     "liveNow": "Live now",
     "liveBadge": "Live",
     "notYetLive": "No live stream yet",
@@ -486,7 +559,9 @@
     }
   },
   "replay": {
-    "errors": { "loading": "Replays could not be loaded." },
+    "errors": {
+      "loading": "Replays could not be loaded."
+    },
     "listTitle": "Replays",
     "resultsCount": "{count} results",
     "empty": "No finished broadcast for the moment.",
@@ -507,7 +582,9 @@
     }
   },
   "recitations": {
-    "errors": { "loading": "Recitations could not be loaded." },
+    "errors": {
+      "loading": "Recitations could not be loaded."
+    },
     "listTitle": "Recitation library",
     "resultsCount": "{count} recitations",
     "empty": "No public recitation yet.",
@@ -526,7 +603,9 @@
     "nowPlaying": "Now playing"
   },
   "library": {
-    "errors": { "loading": "The library could not be loaded." },
+    "errors": {
+      "loading": "The library could not be loaded."
+    },
     "empty": "No work matches your search.",
     "searchPlaceholder": "Search for a work…",
     "searchSubmit": "Search",
@@ -556,10 +635,87 @@
     "detail": {
       "back": "Back to the library",
       "notFound": "This work could not be found."
+    },
+    "reader": {
+      "close": "Close reader",
+      "loadingDoc": "Preparing the reader…",
+      "error": "This PDF could not be opened here.",
+      "openExternal": "Open file",
+      "prev": "Prev",
+      "next": "Next",
+      "page": "Page",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "progressiveHint": "Page-by-page reading: only the pages you view are loaded — faster on mobile."
     }
   },
+  "cardOrder": {
+    "eyebrow": "Membership",
+    "title": "Membership card",
+    "lede": "Fill in the form, pay for the card and it is generated in your account. The office then prints your physical card.",
+    "formTitle": "Get my card",
+    "step1": "I fill in my details",
+    "step2": "I pay for the card",
+    "step3": "My card is generated and printed",
+    "unavailable": "Card orders will open soon: the office has not set the price yet.",
+    "needAccount": "To get your card, create an account or log in. You will come straight back here.",
+    "createAccount": "Create an account",
+    "login": "Log in",
+    "cardReady": "Your membership card is active.",
+    "cardNumber": "No. {number}",
+    "cardPrintNote": "It is available in your dashboard. The office has been notified to print your physical card.",
+    "openDashboard": "See my card",
+    "waitingConfirmation": "Payment being confirmed… Your card will appear here automatically.",
+    "paymentCancelled": "The payment was cancelled. You can try again.",
+    "photo": "Card photo",
+    "photoHint": "Front-facing photo, face clearly visible.",
+    "addPhoto": "Add a photo",
+    "changePhoto": "Change photo",
+    "photoError": "The photo could not be uploaded.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "birthDate": "Date of birth",
+    "birthPlace": "Place of birth",
+    "country": "Country",
+    "fonction": "Role (optional)",
+    "fonctionPh": "e.g. Member, Section secretary…",
+    "method": "Payment method",
+    "methods": {
+      "wave": "Wave",
+      "orange_money": "Orange Money",
+      "stripe": "Bank card",
+      "manual": "Pay at the office",
+      "paypal": "PayPal"
+    },
+    "mobileHint": "On a phone, the payment app opens directly to confirm.",
+    "stripeHint": "Secure bank card payment.",
+    "manualHint": "You pay a movement officer (cash or transfer); the office confirms and activates your card.",
+    "submitPay": "Pay {amount}",
+    "submitManual": "Send my request",
+    "manualSent": "Request recorded.",
+    "manualPendingTitle": "Request awaiting payment",
+    "manualPendingBody": "Pay {amount} to a movement officer.",
+    "manualPendingNote": "As soon as the office confirms your payment, your card is generated in your account.",
+    "loading": "Loading…",
+    "error": "The request could not be sent.",
+    "ctaEyebrow": "Membership",
+    "ctaTitle": "Your membership card",
+    "ctaLede": "Online form, payment, card generated then printed by the office.",
+    "ctaButton": "Get my membership card",
+    "ctaButtonShort": "Get my card",
+    "transferHint": "Send {amount} via {method} to the number below, then submit your request. The office confirms receipt and activates your card.",
+    "transferPendingBody": "Send {amount} via {method} to:",
+    "copyNumber": "Copy number",
+    "numberCopied": "Number copied",
+    "submitTransfer": "Submit my request",
+    "payNowTitle": "Pay online now:",
+    "paypalHint": "Pay with PayPal, charged {amount} (PayPal does not accept CFA francs)."
+  },
   "media": {
-    "errors": { "loading": "The media library could not be loaded." },
+    "errors": {
+      "loading": "The media library could not be loaded."
+    },
     "empty": "No media published yet.",
     "noMatch": "No media matches this search.",
     "search": "Search",
@@ -567,8 +723,12 @@
     "filters": {
       "all": "All",
       "photo": "Photos",
-      "video": "Videos"
+      "video": "Videos",
+      "playlist": "Playlists"
     },
+    "playlistsTitle": "YouTube playlists",
+    "playlistsLede": "Watch the movement’s video series on YouTube.",
+    "openPlaylist": "Open playlist",
     "untitledEvent": "Event",
     "eventGroup": "Event",
     "itemsCount": "{count, plural, one {# item} other {# items}}",
@@ -692,7 +852,9 @@
     }
   },
   "community": {
-    "errors": { "loading": "The community could not be loaded." },
+    "errors": {
+      "loading": "The community could not be loaded."
+    },
     "discussionsTitle": "Recent discussions",
     "groupsTitle": "Circles & dahiras",
     "sectionsTitle": "Sections",
@@ -739,8 +901,10 @@
       "cancel": "Cancel",
       "close": "Close",
       "loading": "Sending…",
-      "success": "Request sent. After acceptance, sign in to chat.",
-      "error": "The request failed. Please try again."
+      "success": "Request sent. After approval, you will get an email and/or WhatsApp with a link to create your password.",
+      "alreadyPending": "You already have a pending request for this section. No need to try again — the secretariat will process it.",
+      "error": "The request failed. Check your details and try again.",
+      "email": "Email (recommended)"
     },
     "register": {
       "lede": "Enter your details to confirm your attendance.",
@@ -776,7 +940,9 @@
     }
   },
   "dahira": {
-    "errors": { "loading": "The dahiras could not be loaded." },
+    "errors": {
+      "loading": "The dahiras could not be loaded."
+    },
     "groupsTitle": "The dahiras",
     "search": "Search",
     "searchPlaceholder": "Search for a dahira…",
@@ -800,8 +966,9 @@
       "cancel": "Cancel",
       "close": "Close",
       "loading": "Sending…",
-      "success": "Request sent. The secretariat will contact you after approval.",
-      "error": "The request failed. Please try again."
+      "success": "Request sent. After approval you will receive email/WhatsApp to set your password.",
+      "error": "The request failed. Please try again.",
+      "email": "Email (recommended)"
     },
     "weekdays": {
       "sun": "Sunday",
@@ -889,7 +1056,12 @@
     "wallLede": "Confirmed gifts. An anonymous gift shows neither name nor amount.",
     "wallEmpty": "No confirmed gift yet.",
     "anonymousDonor": "Anonymous donor",
-    "loading": "Sending…"
+    "loading": "Sending…",
+    "returnSuccess": "Thank you for your donation! It will appear on the donor wall once the payment is confirmed.",
+    "returnCancel": "The payment was cancelled. You can try again whenever you like.",
+    "appDonateHint": "Donations are made on our website. The button below opens it in your browser.",
+    "appDonateCta": "Donate on the website",
+    "paypalHint": "PayPal charges in euros: {amount} for this donation (PayPal does not accept CFA francs)."
   },
   "enroll": {
     "infoTitle": "The file",
@@ -1034,7 +1206,7 @@
   "aiSupport": {
     "title": "Babacar",
     "subtitle": "Jiloul Jadid assistant",
-    "welcome": "Hello. Ask about programmes, prayer times, teachers or the centre. I answer only with information published on the site.",
+    "welcome": "Hello. Ask in English, French or Arabic about the Jiloul Jadid movement, sections, joining, lives, events or contact details. I reply in your language, using only information published on the site.",
     "thinking": "Checking the site…",
     "error": "I could not answer just now. Please try again in a moment.",
     "inputPlaceholder": "Write your message…",
@@ -1134,7 +1306,9 @@
     }
   },
   "promotions": {
-    "errors": { "loading": "The cohorts could not be loaded." },
+    "errors": {
+      "loading": "The cohorts could not be loaded."
+    },
     "empty": "No cohorts yet.",
     "yourClasses": "Our cohorts",
     "count": "{count} cohorts",
@@ -1189,7 +1363,9 @@
     }
   },
   "teachers": {
-    "errors": { "loading": "The teachers could not be loaded." },
+    "errors": {
+      "loading": "The teachers could not be loaded."
+    },
     "featured": "Featured teachers",
     "allTeachers": "All teachers",
     "noTeachers": "No teachers yet.",
@@ -1222,7 +1398,9 @@
       "title": "Prayer times",
       "description": "Prayer times at the Jiloul Jadid mosque in Dakar."
     },
-    "errors": { "loadingPrayerTimes": "Prayer times could not be loaded." },
+    "errors": {
+      "loadingPrayerTimes": "Prayer times could not be loaded."
+    },
     "prayerTimes": "Prayer times",
     "nextPrayer": "Next prayer",
     "inMinutes": "In {minutes} minutes",
@@ -1350,7 +1528,9 @@
       "partnersTitle": "Partners",
       "communiqueLabel": "Communiqué"
     },
-    "prayers": { "lede": "The five daily prayers, and the iqama announced for the mosque." },
+    "prayers": {
+      "lede": "The five daily prayers, and the iqama announced for the mosque."
+    },
     "programs": {
       "eyebrow": "Tracks",
       "title": "Programmes",
@@ -1397,7 +1577,11 @@
         "audio": "Audio",
         "keyPoints": "Key points"
       },
-      "points": ["The Friday sermon of the mosque.", "The text stays available after the prayer.", "Each khutba is that of the centre, in Dakar."]
+      "points": [
+        "The Friday sermon of the mosque.",
+        "The text stays available after the prayer.",
+        "Each khutba is that of the centre, in Dakar."
+      ]
     },
     "events": {
       "eyebrow": "Calendar",
@@ -1447,7 +1631,11 @@
         "workshop": "Workshop",
         "other": "Other"
       },
-      "points": ["Circles, days and meetings of the centre.", "The date, the place and who is concerned.", "Registration opens when the event allows it."]
+      "points": [
+        "Circles, days and meetings of the centre.",
+        "The date, the place and who is concerned.",
+        "Registration opens when the event allows it."
+      ]
     },
     "announcements": {
       "eyebrow": "Messages",
@@ -1468,13 +1656,21 @@
         "urgent": "Urgent",
         "event": "Event"
       },
-      "points": ["Announcements of the centre and of shared life.", "Urgent messages are marked.", "A read announcement can be marked as such."]
+      "points": [
+        "Announcements of the centre and of shared life.",
+        "Urgent messages are marked.",
+        "A read announcement can be marked as such."
+      ]
     },
     "enroll": {
       "eyebrow": "File",
       "title": "Enrolment",
       "lede": "Submit a request for an open promotion. The office then confirms your place.",
-      "points": ["Choose the programme and open promotion.", "Enter the student and emergency contact.", "The office validates the request."]
+      "points": [
+        "Choose the programme and open promotion.",
+        "Enter the student and emergency contact.",
+        "The office validates the request."
+      ]
     },
     "login": {
       "eyebrow": "Member area",
@@ -1515,13 +1711,21 @@
       "eyebrow": "Attestation",
       "title": "Certificates",
       "lede": "Attestations of study. They do not replace the ijaza.",
-      "points": ["An attestation records a path that was followed.", "It is distinct from the ijaza.", "The centre issues it."]
+      "points": [
+        "An attestation records a path that was followed.",
+        "It is distinct from the ijaza.",
+        "The centre issues it."
+      ]
     },
     "ijaza": {
       "eyebrow": "Transmission",
       "title": "Ijaza",
       "lede": "The ijaza is an act signed by the teacher, with the chain of transmission. It is not produced automatically.",
-      "points": ["The teacher signs, and states the chain.", "Without a teacher and a signature, there is no ijaza.", "The document remains the teacher's act."]
+      "points": [
+        "The teacher signs, and states the chain.",
+        "Without a teacher and a signature, there is no ijaza.",
+        "The document remains the teacher's act."
+      ]
     },
     "live": {
       "eyebrow": "Networks",
@@ -1534,25 +1738,41 @@
       "eyebrow": "Archive",
       "title": "Replay",
       "lede": "Recorded sessions, to watch again after the live stream.",
-      "points": ["A published session stays available.", "The replay is the lesson or prayer that has passed.", "Only sessions deposited by the centre appear."]
+      "points": [
+        "A published session stays available.",
+        "The replay is the lesson or prayer that has passed.",
+        "Only sessions deposited by the centre appear."
+      ]
     },
     "recitations": {
       "eyebrow": "Voice",
       "title": "Recitations",
       "lede": "The centre’s audio library: surahs and reciters, free to listen.",
-      "points": ["Each track is linked to a surah and a reciter.", "Listening is free, no account required.", "Uploads go through the centre."]
+      "points": [
+        "Each track is linked to a surah and a reciter.",
+        "Listening is free, no account required.",
+        "Uploads go through the centre."
+      ]
     },
     "library": {
       "eyebrow": "Books",
       "title": "Library",
-      "lede": "The library welcomes the centre’s works — Baye Niasse path and Sunni classics — to read, listen and pass on.",
-      "points": ["Books, lessons and documents of the centre.", "Each item names its author and its subject.", "Reading follows the rights that were deposited."]
+      "lede": "The library welcomes the movement’s works — Baye Niasse path and Sunni classics — to read, listen and pass on.",
+      "points": [
+        "Books, lessons and documents of the movement.",
+        "Each item names its author and its subject.",
+        "Reading follows the rights that were deposited."
+      ]
     },
     "media": {
       "eyebrow": "Gallery",
       "title": "Media library",
-      "lede": "Photos and videos from the movement’s events: filter by type and search by event name.",
-      "points": ["Public photos and videos of the movement.", "Filter by photos or videos.", "Search by event name."],
+      "lede": "Photos, videos and YouTube playlists from the movement’s events: filter by type and search by event name.",
+      "points": [
+        "Public photos and videos of the movement.",
+        "YouTube playlists of the movement.",
+        "Filter by photos, videos or playlists."
+      ],
       "empty": "No media published yet.",
       "noMatch": "No media matches this search.",
       "searchPlaceholder": "Search by event name…"
@@ -1561,7 +1781,11 @@
       "eyebrow": "Reminder",
       "title": "Today",
       "lede": "The verse, hadith or reminder chosen for the day.",
-      "points": ["One item each day.", "A verse, a hadith or a reminder from the centre.", "It changes with the day."],
+      "points": [
+        "One item each day.",
+        "A verse, a hadith or a reminder from the centre.",
+        "It changes with the day."
+      ],
       "verse": "Verse of the day",
       "hadith": "Hadith of the day",
       "empty": "No verse or hadith is published yet.",
@@ -1572,13 +1796,21 @@
       "eyebrow": "Calculation",
       "title": "Zakat",
       "lede": "The zakat calculation from what you declare.",
-      "points": ["You indicate the wealth concerned.", "The calculation follows the recorded rules.", "The result is a help; the centre can clarify it."]
+      "points": [
+        "You indicate the wealth concerned.",
+        "The calculation follows the recorded rules.",
+        "The result is a help; the centre can clarify it."
+      ]
     },
     "muud": {
       "eyebrow": "Ramadan",
       "title": "Ramadan mudd",
       "lede": "Estimate zakat al-fitr for your household from the rate announced by the centre.",
-      "points": ["Enter the number of dependents.", "The amount follows the mudd set for the year.", "The result is a help; the centre can clarify it."]
+      "points": [
+        "Enter the number of dependents.",
+        "The amount follows the mudd set for the year.",
+        "The result is a help; the centre can clarify it."
+      ]
     },
     "discussions": {
       "eyebrow": "Families",
@@ -1628,7 +1860,11 @@
       "eyebrow": "Circles",
       "title": "Dahiras",
       "lede": "Discover the centre's dahiras and ask to join the one that fits you.",
-      "points": ["Choose a dahira and send a request.", "The secretariat accepts or declines.", "Meetings and dues are managed later inside each dahira."]
+      "points": [
+        "Choose a dahira and send a request.",
+        "The secretariat accepts or declines.",
+        "Meetings and dues are managed later inside each dahira."
+      ]
     },
     "support": {
       "eyebrow": "Support",
@@ -1645,7 +1881,11 @@
       "formTitle": "Send us a message",
       "formLede": "Fill in the form and our team will get back to you within 24 hours.",
       "openMap": "Open map",
-      "points": ["Franco-Anglo-Arabic institute.", "Dakar, Senegal.", "The office answers enrolment requests and questions about the centre."]
+      "points": [
+        "Franco-Anglo-Arabic institute.",
+        "Dakar, Senegal.",
+        "The office answers enrolment requests and questions about the centre."
+      ]
     }
   }
 }

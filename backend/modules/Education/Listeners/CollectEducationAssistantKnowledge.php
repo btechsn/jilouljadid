@@ -14,11 +14,8 @@ class CollectEducationAssistantKnowledge
 {
     public function handle(AssistantKnowledgeCollecting $event): void
     {
-        try {
-            $this->collect($event);
-        } catch (Throwable) {
-            // Une base indisponible n'empêche pas les autres fiches.
-        }
+        // Jiloul Jadid : mouvement de jeunesse — pas de fiches école / programmes NAH.
+        return;
     }
 
     private function collect(AssistantKnowledgeCollecting $event): void

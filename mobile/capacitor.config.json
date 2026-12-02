@@ -1,0 +1,36 @@
+{
+  "appId": "com.jilouljadid.app",
+  "appName": "Jiloul Jadid",
+  "webDir": "www",
+  "backgroundColor": "#0b1e44",
+  "appendUserAgent": "JiloulJadidApp",
+  "server": {
+    "url": "https://jilouljadid.com/fr/accueil",
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "jilouljadid.com",
+      "paytech.sn",
+      "*.paytech.sn"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0b1e44",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0b1e44",
+      "overlaysWebView": false
+    }
+  }
+}

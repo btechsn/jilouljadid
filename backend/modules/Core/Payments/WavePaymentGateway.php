@@ -27,8 +27,8 @@ class WavePaymentGateway implements PaymentGateway
                 'amount' => (string) $payment->amount_minor,
                 'currency' => $payment->currency,
                 'client_reference' => $payment->id,
-                'success_url' => config('services.wave.success_url'),
-                'error_url' => config('services.wave.error_url'),
+                'success_url' => $payment->metadata['success_url'] ?? config('services.wave.success_url'),
+                'error_url' => $payment->metadata['cancel_url'] ?? config('services.wave.error_url'),
             ]);
 
         if (!$response->successful()) {

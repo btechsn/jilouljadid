@@ -5,6 +5,7 @@ namespace Modules\Mosque\Filament\Resources\EventResource\Pages;
 use Filament\Resources\Pages\CreateRecord;
 use Modules\Mosque\Filament\Resources\EventResource;
 use Modules\Mosque\Models\MosqueEvent;
+use Modules\Mosque\Services\SyncEventGalleryToMediatheque;
 
 class CreateEvent extends CreateRecord
 {
@@ -28,5 +29,12 @@ class CreateEvent extends CreateRecord
         }
 
         return $data;
+    }
+
+    protected function afterCreate(): void
+    {
+        /** @var MosqueEvent $event */
+        $event = $this->record;
+        app(SyncEventGalleryToMediatheque::class)->sync($event);
     }
 }

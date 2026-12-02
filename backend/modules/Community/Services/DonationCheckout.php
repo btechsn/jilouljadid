@@ -23,7 +23,8 @@ class DonationCheckout
             'is_anonymous' => 'boolean',
             'amount_minor' => 'required|integer|min:100',
             'message' => 'nullable|string|max:500',
-            'method' => 'nullable|in:cash,bank_transfer,wave,orange_money,stripe',
+            'method' => 'nullable|in:cash,bank_transfer,wave,orange_money,stripe,paypal',
+            'locale' => 'nullable|in:fr,en,ar',
         ]);
 
         $method = PaymentMethod::from($data['method'] ?? 'cash');
@@ -64,24 +65,34 @@ class DonationCheckout
             }
         }
 
-        if (!$request->user()) {
+        $mobileMoney = in_array($method, [PaymentMethod::WAVE, PaymentMethod::ORANGE_MONEY], true);
+        if (!$request->user() && !$mobileMoney) {
             $donation->delete();
 
             return [
                 'status' => 401,
-                'body' => ['message' => 'Connectez-vous pour payer par Stripe, Wave ou Orange Money.'],
+                'body' => ['message' => 'Connectez-vous pour payer par carte bancaire ou PayPal.'],
             ];
         }
+
+        $returnBase = rtrim((string) config('app.frontend_url', config('app.url')), '/')
+            .'/'.($data['locale'] ?? 'fr').'/soutien';
 
         $payment = Payment::create([
             'payable_type' => Donation::class,
             'payable_id' => $donation->id,
-            'user_id' => $request->user()->id,
+            'user_id' => $request->user()?->id,
             'method' => $method,
             'status' => PaymentStatus::PENDING,
             'currency' => 'XOF',
             'amount_minor' => $donation->amount_minor,
-            'metadata' => ['source' => 'donation'],
+            'metadata' => [
+                'source' => 'donation',
+                'label' => 'Don Jiloul Jadid',
+                'locale' => $data['locale'] ?? 'fr',
+                'success_url' => $returnBase.'?status=success',
+                'cancel_url' => $returnBase.'?status=cancel',
+            ],
         ]);
         $donation->update(['payment_id' => $payment->id]);
 

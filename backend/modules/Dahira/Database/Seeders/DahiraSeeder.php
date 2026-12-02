@@ -5,95 +5,99 @@ namespace Modules\Dahira\Database\Seeders;
 use Illuminate\Database\Seeder;
 use Modules\Core\Enums\OrganizationType;
 use Modules\Core\Models\Organization;
-use Modules\Core\Models\Role;
 use Modules\Dahira\Models\ContributionPlan;
 use Modules\Dahira\Models\DahiraGroup;
 use Modules\Dahira\Models\Meeting;
 
 /**
- * Sections du mouvement (affichées comme « Sections » dans l’admin).
+ * Sections du mouvement : section principale Jiloul Jadid + sections régionales.
  */
 class DahiraSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach ([
-            'dahira_muqaddam' => 'Responsable de section',
-            'dahira_secretary' => 'Secrétaire de section',
-            'dahira_treasurer' => 'Trésorier de section',
-            'dahira_member' => 'Membre de section',
-        ] as $name => $label) {
-            Role::firstOrCreate(['name' => $name], [
-                'display_name' => $label,
-                'description' => $label,
-                'is_system' => true,
-            ]);
-        }
+        // Les rôles de section sont gérés par Database\Seeders\RolesSeeder.
 
         Meeting::query()->delete();
         ContributionPlan::query()->delete();
         DahiraGroup::query()->delete();
 
-        $sections = [
-            [
-                'slug' => 'section-jeunesse',
+        // Purger les anciennes orgs thématiques / dahiras démo (héritage hors JJ)
+        $obsolete = Organization::query()
+            ->whereIn('slug', [
+                'section-jeunesse',
+                'section-transmission',
+                'section-service',
+                'section-unite',
+                'dahira-jeunes',
+                'dahira-femmes',
+                'dahira-jiloul-jadid',
+            ])
+            ->get();
+        foreach ($obsolete as $organization) {
+            DahiraGroup::query()->where('organization_id', $organization->id)->delete();
+            \Modules\Core\Models\Membership::query()->where('organization_id', $organization->id)->delete();
+            $organization->delete();
+        }
+
+        $sections = array_merge(
+            [[
+                'slug' => 'section-jiloul-jadid',
+                'city' => 'Dakar',
                 'name' => [
-                    'fr' => 'Jeunesse & fraternité',
-                    'en' => 'Youth & brotherhood',
-                    'ar' => 'الشباب والأخوة',
+                    'fr' => 'Section Jiloul Jadid',
+                    'en' => 'Jiloul Jadid Section',
+                    'ar' => 'قسم جيلول جديد',
                 ],
                 'description' => [
-                    'fr' => 'Se connaître, se rapprocher et renforcer l’appartenance à la grande fraternité islamique.',
-                    'en' => 'To foster mutual knowledge and belonging to the great Islamic brotherhood.',
-                    'ar' => 'التعارف والتقارب وتعزيز الانتماء إلى الأخوة الإسلامية الكبرى.',
+                    'fr' => 'Section principale du mouvement Jiloul Jadid — coordination nationale.',
+                    'en' => 'Main section of the Jiloul Jadid movement — national coordination.',
+                    'ar' => 'القسم الرئيسي لحركة جيلول جديد — التنسيق الوطني.',
                 ],
-            ],
-            [
-                'slug' => 'section-transmission',
-                'name' => [
-                    'fr' => 'Transmission',
-                    'en' => 'Transmission',
-                    'ar' => 'النقل والتوريث',
-                ],
-                'description' => [
-                    'fr' => 'Préserver le patrimoine et la voie du Cheikh, par la sagesse et la bonne exhortation.',
-                    'en' => 'Preserve the heritage and the path of the Sheikh, through wisdom and good counsel.',
-                    'ar' => 'حفظ التراث وطريق الشيخ بالحكمة والموعظة الحسنة.',
-                ],
-            ],
-            [
-                'slug' => 'section-service',
-                'name' => [
-                    'fr' => 'Service',
-                    'en' => 'Service',
-                    'ar' => 'الخدمة',
-                ],
-                'description' => [
-                    'fr' => 'Œuvrer concrètement pour le bien : entraide, présence et engagement auprès des nouvelles générations.',
-                    'en' => 'Work concretely for the good: mutual aid, presence and commitment to the new generations.',
-                    'ar' => 'العمل من أجل الخير: التضامن والحضور والالتزام مع الأجيال الجديدة.',
-                ],
-            ],
-            [
-                'slug' => 'section-unite',
-                'name' => [
-                    'fr' => 'Unité de la Fayda',
-                    'en' => 'Unity of the Fayda',
-                    'ar' => 'وحدة الفيضة',
-                ],
-                'description' => [
-                    'fr' => 'Refuser les divisions, rapprocher les rangs et avancer ensemble.',
-                    'en' => 'Reject divisions, bring ranks closer and move forward together.',
-                    'ar' => 'رفض الفرقة وتقريب الصفوف والتقدم معاً.',
-                ],
-            ],
-        ];
+            ]],
+            array_map(static function (array $region): array {
+                $fr = $region['fr'];
+                $en = $region['en'];
+                $ar = $region['ar'];
+                $slug = 'section-'.str($region['slug'])->slug()->toString();
+
+                return [
+                    'slug' => $slug,
+                    'city' => $fr,
+                    'name' => [
+                        'fr' => 'Section '.$fr,
+                        'en' => $en.' Section',
+                        'ar' => 'قسم '.$ar,
+                    ],
+                    'description' => [
+                        'fr' => 'Section régionale de Jiloul Jadid — '.$fr.'.',
+                        'en' => 'Regional section of Jiloul Jadid — '.$en.'.',
+                        'ar' => 'القسم الإقليمي لجيلول جديد — '.$ar.'.',
+                    ],
+                ];
+            }, [
+                ['slug' => 'dakar', 'fr' => 'Dakar', 'en' => 'Dakar', 'ar' => 'داكار'],
+                ['slug' => 'thies', 'fr' => 'Thiès', 'en' => 'Thiès', 'ar' => 'تييس'],
+                ['slug' => 'diourbel', 'fr' => 'Diourbel', 'en' => 'Diourbel', 'ar' => 'ديوربل'],
+                ['slug' => 'fatick', 'fr' => 'Fatick', 'en' => 'Fatick', 'ar' => 'فاتيك'],
+                ['slug' => 'kaolack', 'fr' => 'Kaolack', 'en' => 'Kaolack', 'ar' => 'كولخ'],
+                ['slug' => 'kaffrine', 'fr' => 'Kaffrine', 'en' => 'Kaffrine', 'ar' => 'كافرين'],
+                ['slug' => 'kolda', 'fr' => 'Kolda', 'en' => 'Kolda', 'ar' => 'كولدا'],
+                ['slug' => 'louga', 'fr' => 'Louga', 'en' => 'Louga', 'ar' => 'لوغا'],
+                ['slug' => 'matam', 'fr' => 'Matam', 'en' => 'Matam', 'ar' => 'ماتام'],
+                ['slug' => 'saint-louis', 'fr' => 'Saint-Louis', 'en' => 'Saint-Louis', 'ar' => 'سان لويس'],
+                ['slug' => 'sedhiou', 'fr' => 'Sédhiou', 'en' => 'Sédhiou', 'ar' => 'سيديو'],
+                ['slug' => 'tambacounda', 'fr' => 'Tambacounda', 'en' => 'Tambacounda', 'ar' => 'تامباكوندا'],
+                ['slug' => 'kedougou', 'fr' => 'Kédougou', 'en' => 'Kédougou', 'ar' => 'كيدوغو'],
+                ['slug' => 'ziguinchor', 'fr' => 'Ziguinchor', 'en' => 'Ziguinchor', 'ar' => 'زيغينشور'],
+            ])
+        );
 
         foreach ($sections as $section) {
             $organization = Organization::query()->firstOrNew(['slug' => $section['slug']]);
             $organization->type = OrganizationType::DAHIRA;
             $organization->country = 'SN';
-            $organization->city = 'Dakar';
+            $organization->city = $section['city'];
             $organization->is_active = true;
             $organization->setTranslations('name', $section['name']);
             $organization->save();
@@ -105,15 +109,12 @@ class DahiraSeeder extends Seeder
                     'description_i18n' => $section['description'],
                     'meeting_weekday' => null,
                     'meeting_time' => null,
-                    'location' => 'Dakar',
+                    'location' => $section['city'],
                     'is_active' => true,
                 ]
             );
         }
 
-        // Ancienne org dahira unique
-        Organization::query()->where('slug', 'dahira-nujum-al-huda')->update(['is_active' => false]);
-
-        $this->command?->info('✅ 4 sections Jiloul Jadid.');
+        $this->command?->info('✅ Sections Jiloul Jadid + régions du Sénégal.');
     }
 }

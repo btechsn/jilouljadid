@@ -40,7 +40,7 @@ class SocialAccountResource extends Resource
                 ->label('Identifiant')
                 ->required()
                 ->maxLength(120)
-                ->helperText('Le nom du compte, par exemple @nujumalhuda.'),
+                ->helperText('Le nom du compte, par exemple @jilouljadid.'),
             Forms\Components\TextInput::make('url')
                 ->label('Adresse')
                 ->url()

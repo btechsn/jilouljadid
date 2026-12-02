@@ -37,7 +37,7 @@ class ContributionScheduleResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar';
 
-    protected static ?string $navigationGroup = 'Dahira';
+    protected static ?string $navigationGroup = 'Sections';
 
     protected static ?string $navigationLabel = 'Échéances';
 

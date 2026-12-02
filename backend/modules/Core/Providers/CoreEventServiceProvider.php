@@ -10,6 +10,7 @@ use Modules\Core\Events\MembershipCreated;
 use Modules\Core\Events\PaymentRecorded;
 use Modules\Core\Events\UserRegistered;
 use Modules\Core\Listeners\CollectSiteAssistantKnowledge;
+use Modules\Core\Listeners\FulfillMembershipCardOrder;
 use Modules\Core\Listeners\SendWelcomeNotification;
 
 class CoreEventServiceProvider extends ServiceProvider
@@ -33,7 +34,7 @@ class CoreEventServiceProvider extends ServiceProvider
         ],
         
         PaymentRecorded::class => [
-            // Listeners pour les paiements enregistrés
+            FulfillMembershipCardOrder::class,
         ],
     ];
 

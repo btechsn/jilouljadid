@@ -113,7 +113,7 @@ class CalendarExportService
         $dtstart = $datetime->format('Ymd\THis');
         $dtend = $datetime->copy()->addMinutes(30)->format('Ymd\THis'); // 30 min par défaut
         
-        $uid = "prayer-{$prayer->id}@nujumalhuda.com";
+        $uid = "prayer-{$prayer->id}@jilouljadid.com";
         $dtstamp = now()->format('Ymd\THis\Z');
         
         $prayerNames = [
@@ -159,7 +159,7 @@ class CalendarExportService
         $dtstart = $startAt->format('Ymd\THis');
         $dtend = $endAt->format('Ymd\THis');
         
-        $uid = "event-{$event->id}@nujumalhuda.com";
+        $uid = "event-{$event->id}@jilouljadid.com";
         $dtstamp = now()->format('Ymd\THis\Z');
         
         $title = $event->title_i18n['fr'] ?? $event->title_i18n['en'] ?? 'Événement';

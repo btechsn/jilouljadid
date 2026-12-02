@@ -13,9 +13,10 @@ use Symfony\Component\HttpFoundation\Response;
  * Définit la locale de l'application.
  *
  * Ordre de priorité :
- * 1. Entête Accept-Language de la requête
- * 2. Profil utilisateur authentifié
- * 3. Locale par défaut (fr)
+ * 1. Entête X-Locale (locale de l’URL côté site)
+ * 2. Entête Accept-Language de la requête
+ * 3. Profil utilisateur authentifié
+ * 4. Locale par défaut (fr)
  */
 class SetLocale
 {
@@ -46,12 +47,10 @@ class SetLocale
      */
     protected function determineLocale(Request $request): string
     {
-        // 1. Utilisateur authentifié avec préférence de langue
-        if ($user = $request->user()) {
-            $userLocale = $user->locale ?? null;
-            if ($userLocale && in_array($userLocale, $this->supportedLocales)) {
-                return $userLocale;
-            }
+        // 1. Locale explicite du site (URL /en, /ar…)
+        $explicit = strtolower(trim((string) $request->header('X-Locale', '')));
+        if (in_array($explicit, $this->supportedLocales, true)) {
+            return $explicit;
         }
 
         // 2. Entête Accept-Language
@@ -63,7 +62,15 @@ class SetLocale
             }
         }
 
-        // 3. Locale par défaut
+        // 3. Utilisateur authentifié avec préférence de langue
+        if ($user = $request->user()) {
+            $userLocale = $user->locale ?? null;
+            if ($userLocale && in_array($userLocale, $this->supportedLocales)) {
+                return $userLocale;
+            }
+        }
+
+        // 4. Locale par défaut
         return $this->defaultLocale;
     }
 

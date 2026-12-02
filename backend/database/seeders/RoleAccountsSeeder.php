@@ -19,22 +19,13 @@ class RoleAccountsSeeder extends Seeder
 {
     public function run(): void
     {
-        $center = Organization::query()->where('slug', 'nujum-al-huda')->first()
+        $center = Organization::query()->where('slug', 'jiloul-jadid')->first()
             ?? Organization::query()->where('type', OrganizationType::CENTER)->first();
 
         if (! $center) {
             $this->command?->warn('Aucune organisation centre — admin non créé.');
 
             return;
-        }
-
-        // Ancien email → nouveau
-        $legacy = User::query()->where('email', 'admin@nujumalhuda.com')->first();
-        if ($legacy && ! User::query()->where('email', 'admin@jilouljadid.com')->exists()) {
-            $legacy->email = 'admin@jilouljadid.com';
-            $legacy->first_name = 'Admin';
-            $legacy->last_name = 'Jadid';
-            $legacy->save();
         }
 
         $role = Role::query()->firstOrCreate(['name' => 'admin'], [
@@ -66,21 +57,8 @@ class RoleAccountsSeeder extends Seeder
             'joined_at' => now(),
         ]);
 
-        // Retirer les comptes démo hors admin
-        $demoEmails = [
-            'directeur@nujumalhuda.com',
-            'secretaire@nujumalhuda.com',
-            'enseignant@nujumalhuda.com',
-            'pedagogie@nujumalhuda.com',
-            'muqaddam@nujumalhuda.com',
-            'secretaire.dahira@nujumalhuda.com',
-            'tresorier@nujumalhuda.com',
-            'membre@nujumalhuda.com',
-            'admin@nujumalhuda.com',
-        ];
-
+        // Purge tout compte hors admin Jiloul Jadid
         User::query()
-            ->whereIn('email', $demoEmails)
             ->where('email', '!=', 'admin@jilouljadid.com')
             ->each(function (User $demo): void {
                 Membership::query()->where('user_id', $demo->id)->delete();

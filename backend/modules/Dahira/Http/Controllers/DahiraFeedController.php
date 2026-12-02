@@ -15,12 +15,20 @@ class DahiraFeedController extends Controller
         $locale = app()->getLocale();
 
         $groups = DahiraGroup::query()
-            ->with(['plans' => fn ($q) => $q->where('is_active', true)])
+            ->with(['organization:id,slug', 'plans' => fn ($q) => $q->where('is_active', true)])
             ->where('is_active', true)
-            ->orderBy('founded_on')
-            ->orderBy('name_i18n->fr')
             ->limit(120)
             ->get()
+            ->sortBy(function (DahiraGroup $group): string {
+                $slug = $group->organization?->slug ?? '';
+                // Section principale en premier, puis régions A→Z
+                if ($slug === 'section-jiloul-jadid') {
+                    return '0';
+                }
+
+                return '1-'.mb_strtolower((string) ($group->name_i18n['fr'] ?? $group->id));
+            })
+            ->values()
             ->map(function (DahiraGroup $group) use ($locale) {
                 $members = Membership::query()
                     ->where('organization_id', $group->organization_id)
@@ -31,6 +39,7 @@ class DahiraFeedController extends Controller
 
                 return [
                     'id' => $group->id,
+                    'slug' => $group->organization?->slug,
                     'name' => $group->name_i18n[$locale] ?? $group->name_i18n['fr'] ?? '',
                     'description' => $group->description_i18n[$locale] ?? $group->description_i18n['fr'] ?? '',
                     'location' => $group->location,
@@ -62,10 +71,15 @@ class DahiraFeedController extends Controller
             'first_name' => 'required|string|max:60',
             'last_name' => 'required|string|max:60',
             'phone' => 'required|string|max:20',
+            'email' => 'nullable|email:filter|max:180',
             'message' => 'nullable|string|max:500',
         ]);
 
         $phone = preg_replace('/\s+/', '', $data['phone']) ?: $data['phone'];
+        $email = isset($data['email']) ? strtolower(trim($data['email'])) : null;
+        if ($email === '') {
+            $email = null;
+        }
 
         $existingPending = DahiraJoinRequest::query()
             ->where('dahira_group_id', $group->id)
@@ -85,6 +99,7 @@ class DahiraFeedController extends Controller
             'first_name' => $data['first_name'],
             'last_name' => $data['last_name'],
             'phone' => $phone,
+            'email' => $email,
             'message' => $data['message'] ?? null,
             'status' => 'pending',
         ]);

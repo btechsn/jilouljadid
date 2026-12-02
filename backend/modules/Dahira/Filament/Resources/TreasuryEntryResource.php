@@ -30,7 +30,7 @@ class TreasuryEntryResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-scale';
 
-    protected static ?string $navigationGroup = 'Dahira';
+    protected static ?string $navigationGroup = 'Sections';
 
     protected static ?string $navigationLabel = 'Trésorerie';
 

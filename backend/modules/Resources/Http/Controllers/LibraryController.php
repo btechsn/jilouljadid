@@ -106,6 +106,7 @@ class LibraryController extends Controller
             'language' => $item->language,
             'external_url' => $item->external_url,
             'file_path' => $item->file_path,
+            'file_size_bytes' => $item->file_size_bytes,
             'cover_url' => $item->coverUrl(),
             'download_count' => $item->download_count,
             'display_order' => $item->display_order,

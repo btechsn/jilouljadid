@@ -10,10 +10,7 @@ export type TestimonialCard = {
   content: string;
 };
 
-const RELATION_KEYS = ["parent", "student", "teacher", "alumni", "member"] as const;
-
 export function TestimonialsCarousel({ items }: { items: TestimonialCard[] }) {
-  const t = useTranslations("doors");
   const common = useTranslations("common");
   const [page, setPage] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -45,13 +42,6 @@ export function TestimonialsCarousel({ items }: { items: TestimonialCard[] }) {
   }, [paused, pages]);
 
   const go = (next: number) => setPage((next + pages) % pages);
-
-  const relationLabel = (relation: string) => {
-    if ((RELATION_KEYS as readonly string[]).includes(relation)) {
-      return t(`centre.relations.${relation as (typeof RELATION_KEYS)[number]}`);
-    }
-    return relation;
-  };
 
   return (
     <div
@@ -85,7 +75,7 @@ export function TestimonialsCarousel({ items }: { items: TestimonialCard[] }) {
                   </p>
                   {item.relation ? (
                     <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
-                      {relationLabel(item.relation)}
+                      {item.relation}
                     </p>
                   ) : null}
                 </div>

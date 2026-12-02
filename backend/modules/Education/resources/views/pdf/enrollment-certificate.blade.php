@@ -108,7 +108,7 @@
 
     <div style="position: fixed; bottom: 1cm; left: 0; right: 0; text-align: center; font-size: 10px; color: #999;">
         <p>Foi — Savoir — Éducation — Éthique — Excellence</p>
-        <p>www.nujumalhuda.com</p>
+        <p>www.jilouljadid.com</p>
     </div>
 </body>
 </html>

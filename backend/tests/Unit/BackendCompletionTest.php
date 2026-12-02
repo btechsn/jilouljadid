@@ -33,7 +33,7 @@ class BackendCompletionTest extends TestCase
 
     public function test_certificate_writer_emits_a_pdf(): void
     {
-        $path = sys_get_temp_dir() . '/nujum-attestation-test.pdf';
+        $path = sys_get_temp_dir() . '/jilouljadid-attestation-test.pdf';
         SimplePdf::write($path, ['Jiloul Jadid', 'Attestation']);
         $contents = file_get_contents($path);
 
@@ -73,7 +73,7 @@ class BackendCompletionTest extends TestCase
         $this->assertSame('youtube', LiveStream::platformForUrl('https://youtu.be/abc123'));
         $this->assertSame('facebook', LiveStream::platformForUrl('https://www.facebook.com/example/videos/123'));
         $this->assertSame('instagram', LiveStream::platformForUrl('https://www.instagram.com/live/abc/'));
-        $this->assertSame('tiktok', LiveStream::platformForUrl('https://www.tiktok.com/@nujum/live'));
+        $this->assertSame('tiktok', LiveStream::platformForUrl('https://www.tiktok.com/@jilouljadid/live'));
         $this->assertNull(LiveStream::platformForUrl('https://youtube.com.example.org/live/abc'));
         $this->assertNull(LiveStream::platformForUrl('http://www.youtube.com/live/abc'));
     }

@@ -17,9 +17,9 @@ class ArticleSeeder extends Seeder
     {
         $this->call(CategorySeeder::class);
 
-        $organizationId = Organization::query()->where('slug', 'nujum-al-huda')->value('id');
+        $organizationId = Organization::query()->where('slug', 'jiloul-jadid')->value('id');
         $author = User::query()->where('email', 'admin@jilouljadid.com')->first()
-            ?? User::query()->where('email', 'admin@nujumalhuda.com')->first()
+            ?? User::query()->where('email', 'admin@jilouljadid.com')->first()
             ?? User::query()->first();
         $categories = ArticleCategory::query()->get()->keyBy('slug');
 
@@ -117,7 +117,7 @@ class ArticleSeeder extends Seeder
                     'en' => '<p>“I studied three years at Jiloul Jadid. Thanks to the teachers and the centre’s atmosphere, I memorized ten juz and deepened my understanding.”</p>',
                     'ar' => '<p>«درست ثلاث سنوات في الجيل الجديد، وحفظت عشرة أجزاء بفضل المدرّسين وأجواء المركز.»</p>',
                 ],
-                'slug' => 'temoignage-parcours-nujum-al-huda',
+                'slug' => 'temoignage-parcours-jiloul-jadid',
                 'tags' => ['témoignage', 'élève', 'communauté'],
                 'is_featured' => true,
                 'days_ago' => 6,

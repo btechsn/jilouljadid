@@ -9,7 +9,7 @@ class SocialAccountSeeder extends Seeder
 {
     public function run(): void
     {
-        // Retire les anciens comptes Nujum
+        // Retire les anciens comptes hérités
         SocialAccount::query()->delete();
 
         $accounts = [

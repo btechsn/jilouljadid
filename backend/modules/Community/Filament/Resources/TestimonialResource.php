@@ -28,16 +28,27 @@ class TestimonialResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\TextInput::make('author_name')->required(),
-            Forms\Components\Select::make('relation')->options([
-                'parent' => 'Parent',
-                'member' => 'Membre',
-                'student' => 'Élève',
-                'teacher' => 'Enseignant',
-                'alumni' => 'Ancien élève',
-                'other' => 'Autre',
-            ])->required(),
-            Forms\Components\Textarea::make('content_i18n.fr')->label('Témoignage')->required(),
+            Forms\Components\TextInput::make('author_name')
+                ->label('Nom')
+                ->required(),
+            Forms\Components\TextInput::make('relation')
+                ->label('Poste')
+                ->placeholder('Ex. : Imam, Membre, Coordinateur…')
+                ->maxLength(120)
+                ->required(),
+            Forms\Components\Textarea::make('content_i18n.fr')
+                ->label('Témoignage (français)')
+                ->rows(4)
+                ->required(),
+            Forms\Components\Textarea::make('content_i18n.en')
+                ->label('Témoignage (anglais)')
+                ->rows(4)
+                ->required(),
+            Forms\Components\Textarea::make('content_i18n.ar')
+                ->label('Témoignage (arabe)')
+                ->rows(4)
+                ->required()
+                ->extraInputAttributes(['dir' => 'rtl']),
             Forms\Components\Select::make('status')->options([
                 'pending' => 'En attente',
                 'approved' => 'Publié',
@@ -49,9 +60,9 @@ class TestimonialResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            Tables\Columns\TextColumn::make('author_name'),
-            Tables\Columns\TextColumn::make('relation')->badge(),
-            Tables\Columns\TextColumn::make('status')->badge(),
+            Tables\Columns\TextColumn::make('author_name')->label('Nom'),
+            Tables\Columns\TextColumn::make('relation')->label('Poste')->searchable(),
+            Tables\Columns\TextColumn::make('status')->label('Statut')->badge(),
         ])->actions([Tables\Actions\EditAction::make()]);
     }
 

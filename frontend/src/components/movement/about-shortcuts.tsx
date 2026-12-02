@@ -14,124 +14,74 @@ type Shortcut = {
   href: string;
   label: string;
   tone: string;
-  icon: "people" | "aims" | "events" | "community";
+  icon: "network" | "aims" | "events" | "community";
   figures: Figure[];
 };
 
-/** Compteurs du mouvement.
- *  La 4ᵉ carte ouvre vers la communauté : sections, canaux et directs à venir.
- *  `members` : effectif par défaut, à remplacer par le chiffre réel. */
-const INDICATORS = {
-  axes: 3,
+type PublicStats = {
+  dahiras: number;
+  lives: number;
+  events: number;
+  members: number;
+  aims: number;
+  organizations: number;
+};
+
+const FALLBACK_STATS: PublicStats = {
+  dahiras: 0,
+  lives: 0,
+  events: 0,
+  members: 0,
   aims: 4,
-  events: 3,
-  members: 100,
+  organizations: 0,
 };
 
 const COPY: Record<
   Locale,
   {
     aria: string;
-    shortcuts: Array<{
-      href: string;
-      label: string;
-      icon: Shortcut["icon"];
-      figures: Figure[];
-    }>;
+    dahirasLabel: string;
+    dahirasTitle: string;
+    aimsLabel: string;
+    aimsTitle: string;
+    eventsLabel: string;
+    eventsTitle: string;
+    membersLabel: string;
+    membersTitle: string;
   }
 > = {
   fr: {
     aria: "Raccourcis du mouvement",
-    shortcuts: [
-      {
-        href: "#mouvement",
-        label: "Le mouvement",
-        icon: "people",
-        figures: [{ value: INDICATORS.axes, label: "Axes" }],
-      },
-      {
-        href: "#objectifs",
-        label: "Objectifs",
-        icon: "aims",
-        figures: [{ value: INDICATORS.aims, label: "Priorités" }],
-      },
-      {
-        href: "/evenements",
-        label: "Événements",
-        icon: "events",
-        figures: [{ value: INDICATORS.events, label: "Moments" }],
-      },
-      {
-        href: "/communaute",
-        label: "Communauté",
-        icon: "community",
-        figures: [
-          { value: INDICATORS.members, label: "Membres" },
-        ],
-      },
-    ],
+    dahirasLabel: "Sections",
+    dahirasTitle: "Le réseau",
+    aimsLabel: "Priorités",
+    aimsTitle: "Objectifs",
+    eventsLabel: "Moments",
+    eventsTitle: "Événements",
+    membersLabel: "Membres",
+    membersTitle: "Communauté",
   },
   en: {
     aria: "Movement shortcuts",
-    shortcuts: [
-      {
-        href: "#mouvement",
-        label: "The movement",
-        icon: "people",
-        figures: [{ value: INDICATORS.axes, label: "Pillars" }],
-      },
-      {
-        href: "#objectifs",
-        label: "Aims",
-        icon: "aims",
-        figures: [{ value: INDICATORS.aims, label: "Priorities" }],
-      },
-      {
-        href: "/evenements",
-        label: "Events",
-        icon: "events",
-        figures: [{ value: INDICATORS.events, label: "Moments" }],
-      },
-      {
-        href: "/communaute",
-        label: "Community",
-        icon: "community",
-        figures: [
-          { value: INDICATORS.members, label: "Members" },
-        ],
-      },
-    ],
+    dahirasLabel: "Sections",
+    dahirasTitle: "The network",
+    aimsLabel: "Priorities",
+    aimsTitle: "Aims",
+    eventsLabel: "Moments",
+    eventsTitle: "Events",
+    membersLabel: "Members",
+    membersTitle: "Community",
   },
   ar: {
     aria: "اختصارات الحركة",
-    shortcuts: [
-      {
-        href: "#mouvement",
-        label: "الحركة",
-        icon: "people",
-        figures: [{ value: INDICATORS.axes, label: "محاور" }],
-      },
-      {
-        href: "#objectifs",
-        label: "الأهداف",
-        icon: "aims",
-        figures: [{ value: INDICATORS.aims, label: "أولويات" }],
-      },
-      {
-        href: "/evenements",
-        label: "الفعاليات",
-        icon: "events",
-        figures: [{ value: INDICATORS.events, label: "محطات" }],
-      },
-      {
-        href: "/communaute",
-        label: "المجتمع",
-        icon: "community",
-        figures: [
-          { value: INDICATORS.members, label: "أعضاء" },
-        ],
-      },
-    ],
+    dahirasLabel: "أقسام",
+    dahirasTitle: "الشبكة",
+    aimsLabel: "أولويات",
+    aimsTitle: "الأهداف",
+    eventsLabel: "محطات",
+    eventsTitle: "الفعاليات",
+    membersLabel: "أعضاء",
+    membersTitle: "المجتمع",
   },
 };
 
@@ -175,6 +125,30 @@ function FigureValue({ target, active }: { target: number | null; active: boolea
   return <>{counted}</>;
 }
 
+async function fetchPublicStats(): Promise<PublicStats> {
+  const base = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+  try {
+    const response = await fetch(`${base}/stats/public`, {
+      headers: { Accept: "application/json" },
+      next: undefined,
+      cache: "no-store",
+    } as RequestInit);
+    if (!response.ok) return FALLBACK_STATS;
+    const body = await response.json();
+    const data = body?.data ?? body;
+    return {
+      dahiras: Number(data?.dahiras ?? 0),
+      lives: Number(data?.lives ?? 0),
+      events: Number(data?.events ?? 0),
+      members: Number(data?.members ?? 0),
+      aims: Number(data?.aims ?? 4),
+      organizations: Number(data?.organizations ?? 0),
+    };
+  } catch {
+    return FALLBACK_STATS;
+  }
+}
+
 export function AboutShortcuts({ locale }: { locale: string }) {
   const lang: Locale = locale === "en" || locale === "ar" ? locale : "fr";
   const copy = COPY[lang];
@@ -182,6 +156,17 @@ export function AboutShortcuts({ locale }: { locale: string }) {
   const ref = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [settled, setSettled] = useState(false);
+  const [stats, setStats] = useState<PublicStats>(FALLBACK_STATS);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicStats().then((next) => {
+      if (!cancelled) setStats(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const node = ref.current;
@@ -210,13 +195,45 @@ export function AboutShortcuts({ locale }: { locale: string }) {
     return () => window.clearTimeout(timer);
   }, [visible]);
 
+  const shortcuts: Array<{
+    href: string;
+    label: string;
+    icon: Shortcut["icon"];
+    figures: Figure[];
+  }> = [
+    {
+      href: "/communaute",
+      label: copy.dahirasTitle,
+      icon: "network",
+      figures: [{ value: stats.dahiras, label: copy.dahirasLabel }],
+    },
+    {
+      href: "#objectifs",
+      label: copy.aimsTitle,
+      icon: "aims",
+      figures: [{ value: stats.aims, label: copy.aimsLabel }],
+    },
+    {
+      href: "/evenements",
+      label: copy.eventsTitle,
+      icon: "events",
+      figures: [{ value: stats.events, label: copy.eventsLabel }],
+    },
+    {
+      href: "/communaute",
+      label: copy.membersTitle,
+      icon: "community",
+      figures: [{ value: stats.members, label: copy.membersLabel }],
+    },
+  ];
+
   return (
     <nav
       ref={ref}
       aria-label={copy.aria}
       className="nh-container relative z-10 -mt-10 grid grid-cols-2 gap-2 sm:-mt-12 sm:gap-3 lg:grid-cols-4"
     >
-      {copy.shortcuts.map((item, index) => (
+      {shortcuts.map((item, index) => (
         <Link
           key={item.href}
           href={hrefOf(locale, item.href)}
@@ -256,32 +273,39 @@ export function AboutShortcuts({ locale }: { locale: string }) {
 function ShortcutIcon({ name }: { name: Shortcut["icon"] }) {
   const common = "size-7 text-gold-300";
   const icons: Record<Shortcut["icon"], ReactNode> = {
-    people: (
+    /* Sections / réseau : nœuds reliés */
+    network: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className={common}>
-        <circle cx="9" cy="8" r="2.5" />
-        <circle cx="16" cy="9" r="2" />
-        <path d="M4.5 18c.8-2.5 2.6-3.8 4.5-3.8S12.7 15.5 13.5 18" strokeLinecap="round" />
-        <path d="M13.2 15.2c1.1-.7 2.4-1 3.8-1 1.6 0 3 .6 3.8 2.3" strokeLinecap="round" />
+        <circle cx="7" cy="7" r="2.25" />
+        <circle cx="17" cy="7" r="2.25" />
+        <circle cx="12" cy="17" r="2.25" />
+        <path d="M8.8 8.4 10.8 15.2M15.2 8.4 13.2 15.2M9.3 7h5.4" strokeLinecap="round" />
       </svg>
     ),
+    /* Objectifs : cible */
     aims: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className={common}>
         <circle cx="12" cy="12" r="8" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="4.5" />
+        <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+        <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4" strokeLinecap="round" />
       </svg>
     ),
+    /* Événements : calendrier */
     events: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className={common}>
-        <rect x="4" y="5" width="16" height="15" rx="2" />
-        <path d="M8 3.5v3M16 3.5v3M4 10h16" strokeLinecap="round" />
+        <rect x="3.5" y="5" width="17" height="15" rx="2" />
+        <path d="M8 3.2v3.2M16 3.2v3.2M3.5 10h17" strokeLinecap="round" />
+        <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" strokeLinecap="round" />
       </svg>
     ),
+    /* Communauté : personnes */
     community: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className={common}>
-        <path d="M5 10a7 7 0 0 1 14 0" strokeLinecap="round" />
-        <path d="M8.5 13.5a3.5 3.5 0 0 1 7 0" strokeLinecap="round" />
-        <circle cx="12" cy="18" r="1.25" fill="currentColor" stroke="none" />
+        <circle cx="9" cy="8" r="2.5" />
+        <circle cx="16.2" cy="9" r="2" />
+        <path d="M4.2 18c.9-2.6 2.7-3.9 4.8-3.9s3.9 1.3 4.8 3.9" strokeLinecap="round" />
+        <path d="M13.4 15.1c1.1-.7 2.4-1.1 3.9-1.1 1.7 0 3.1.6 4 2.4" strokeLinecap="round" />
       </svg>
     ),
   };

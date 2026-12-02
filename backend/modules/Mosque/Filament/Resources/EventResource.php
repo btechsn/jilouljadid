@@ -20,8 +20,7 @@ class EventResource extends Resource
 {
     public static function canViewAny(): bool
     {
-        return \Modules\Core\Support\PanelAccess::allows('zawiya')
-            || \Modules\Core\Support\PanelAccess::allows('community');
+        return \Modules\Core\Support\PanelAccess::allows('events');
     }
 
     protected static ?string $model = MosqueEvent::class;
@@ -66,7 +65,7 @@ class EventResource extends Resource
                             ->options(fn (): array => self::organizationOptions())
                             ->required()
                             ->default(fn () => Organization::query()
-                                ->whereIn('slug', ['jiloul-jadid', 'nujum-al-huda'])
+                                ->whereIn('slug', ['jiloul-jadid'])
                                 ->orderByRaw("CASE WHEN slug = 'jiloul-jadid' THEN 0 ELSE 1 END")
                                 ->value('id'))
                             ->searchable(),
@@ -109,22 +108,32 @@ class EventResource extends Resource
                             ->label('Début')
                             ->required()
                             ->seconds(false)
+                            ->native(false)
+                            ->displayFormat('d/m/Y H:i')
+                            ->live(onBlur: true)
                             ->default(now()->addDay()->setTime(10, 0)),
                         Forms\Components\DateTimePicker::make('end_at')
                             ->label('Fin')
                             ->seconds(false)
+                            ->native(false)
+                            ->displayFormat('d/m/Y H:i')
+                            ->live(onBlur: true)
                             ->after('start_at'),
                         Forms\Components\Placeholder::make('status_hint')
                             ->label('Statut')
                             ->content(function (Get $get, ?MosqueEvent $record): string {
-                                $status = $record?->status === 'cancelled'
-                                    ? 'cancelled'
-                                    : self::previewStatus($get('start_at'), $get('end_at'));
+                                if (($get('is_cancelled') ?? false) === true) {
+                                    return 'Annulé';
+                                }
+
+                                $status = self::previewStatus(
+                                    $get('start_at') ?: $record?->start_at,
+                                    $get('end_at') ?: $record?->end_at,
+                                );
 
                                 return match ($status) {
                                     'ongoing' => 'En cours (automatique)',
                                     'completed' => 'Terminé (automatique)',
-                                    'cancelled' => 'Annulé',
                                     default => 'À venir (automatique)',
                                 };
                             }),
@@ -210,7 +219,7 @@ class EventResource extends Resource
                             ->maxFiles(20)
                             ->maxSize(5120)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                            ->helperText('Plusieurs photos pour le carrousel de la page détail (JPEG, PNG ou WebP, 5 Mo max chacune).')
+                            ->helperText('Plusieurs photos pour le carrousel de la page détail et la médiathèque (JPEG, PNG ou WebP, 5 Mo max chacune).')
                             ->columnSpanFull(),
                         Forms\Components\TextInput::make('youtube_url')
                             ->label('Vidéo YouTube')
@@ -223,9 +232,18 @@ class EventResource extends Resource
                     ->schema([
                         Forms\Components\Toggle::make('is_featured')
                             ->label('Mis en avant')
-                            ->helperText('Affiché dans le slider Accueil et en priorité dans la liste des événements.')
+                            ->helperText('Affiché dans le slider Accueil (même si l’événement est terminé) et en priorité dans la liste.')
+                            ->live()
                             ->default(false),
-                    ]),
+                        Forms\Components\TextInput::make('sort_order')
+                            ->label('Rang dans le slide d’accueil')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->default(1)
+                            ->helperText('1 = premier slide, 2 = deuxième, etc. Laissez 0 pour un ordre automatique (après les rangs 1, 2…).')
+                            ->visible(fn (Get $get): bool => (bool) $get('is_featured')),
+                    ])->columns(2),
             ]);
     }
 
@@ -269,6 +287,10 @@ class EventResource extends Resource
                 Tables\Columns\IconColumn::make('is_featured')
                     ->label('En avant')
                     ->boolean(),
+                Tables\Columns\TextColumn::make('sort_order')
+                    ->label('Rang')
+                    ->sortable()
+                    ->toggleable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('type')->options(self::typeOptions()),
@@ -332,7 +354,7 @@ class EventResource extends Resource
         return Organization::query()
             ->where('is_active', true)
             ->where(function (Builder $query): void {
-                $query->whereIn('slug', ['jiloul-jadid', 'nujum-al-huda'])
+                $query->whereIn('slug', ['jiloul-jadid'])
                     ->orWhere('slug', 'like', 'section-%')
                     ->orWhere('type', OrganizationType::CENTER)
                     ->orWhere('type', OrganizationType::DAHIRA);
@@ -352,14 +374,15 @@ class EventResource extends Resource
     private static function previewStatus(mixed $start, mixed $end): string
     {
         try {
-            $startAt = $start ? \Carbon\Carbon::parse($start) : null;
-            $endAt = $end ? \Carbon\Carbon::parse($end) : ($startAt?->copy()->addHours(3));
-            $now = now();
+            $tz = config('app.timezone') ?: 'Africa/Dakar';
+            $startAt = self::parseFormDate($start, $tz);
+            $endAt = self::parseFormDate($end, $tz) ?? $startAt?->copy()->addHours(3);
+            $now = now($tz);
 
             if (! $startAt) {
                 return 'upcoming';
             }
-            if ($endAt && $endAt->isPast()) {
+            if ($endAt && $endAt->lt($now)) {
                 return 'completed';
             }
             if ($startAt->lte($now) && (! $endAt || $endAt->gte($now))) {
@@ -370,6 +393,37 @@ class EventResource extends Resource
         } catch (\Throwable) {
             return 'upcoming';
         }
+    }
+
+    private static function parseFormDate(mixed $value, string $tz): ?\Carbon\Carbon
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if ($value instanceof \Carbon\CarbonInterface) {
+            return \Carbon\Carbon::instance($value)->timezone($tz);
+        }
+
+        if ($value instanceof \DateTimeInterface) {
+            return \Carbon\Carbon::instance($value)->timezone($tz);
+        }
+
+        $raw = trim((string) $value);
+
+        // Formats FR du DateTimePicker Filament (d/m/Y H:i)
+        foreach (['d/m/Y H:i', 'd/m/Y H:i:s', 'Y-m-d H:i:s', 'Y-m-d H:i', 'Y-m-d\TH:i'] as $format) {
+            try {
+                $parsed = \Carbon\Carbon::createFromFormat($format, $raw, $tz);
+                if ($parsed !== false) {
+                    return $parsed;
+                }
+            } catch (\Throwable) {
+                // essai suivant
+            }
+        }
+
+        return \Carbon\Carbon::parse($raw, $tz);
     }
 
 }

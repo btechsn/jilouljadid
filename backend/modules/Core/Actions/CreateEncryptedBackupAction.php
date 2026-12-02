@@ -25,7 +25,7 @@ class CreateEncryptedBackupAction
 
         $stamp = now()->format('Y-m-d-His');
         $plain = $directory.DIRECTORY_SEPARATOR.'.tmp-'.$stamp.'.sql';
-        $final = $directory.DIRECTORY_SEPARATOR.'nujumalhuda-'.$stamp.'.sql.enc';
+        $final = $directory.DIRECTORY_SEPARATOR.'jilouljadid-'.$stamp.'.sql.enc';
 
         try {
             app(DatabaseSqlDumper::class)->write($plain);

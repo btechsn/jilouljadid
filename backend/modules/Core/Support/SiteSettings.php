@@ -62,7 +62,13 @@ final class SiteSettings
             'footer.newsletter_button_en' => self::field('Bouton (anglais)', 'newsletter', default: 'Subscribe', public: true),
             'footer.newsletter_button_ar' => self::field('Bouton (arabe)', 'newsletter', default: 'اشترك', public: true),
 
-            'analytics.plausible_domain' => self::field('Domaine Plausible', 'analytics', public: true, span: 'full'),
+            'analytics.plausible_domain' => self::field(
+                'Domaine Plausible',
+                'analytics',
+                default: 'jilouljadid.com',
+                public: true,
+                span: 'full',
+            ),
 
             'mail.host' => self::field('Serveur SMTP', 'mail'),
             'mail.port' => self::field('Port', 'mail', type: 'integer', default: '587'),
@@ -86,6 +92,21 @@ final class SiteSettings
             'orange_money.client_id' => self::field('Client ID', 'orange_money', secret: true),
             'orange_money.client_secret' => self::field('Client secret', 'orange_money', secret: true),
             'orange_money.payment_phone' => self::field('Numéro Orange Money pour les cotisations', 'orange_money', public: true),
+
+            'paytech.api_key' => self::field('Clé API (API_KEY)', 'paytech', secret: true, span: 'full', revealable: true),
+            'paytech.api_secret' => self::field('Clé secrète (API_SECRET)', 'paytech', secret: true, span: 'full', revealable: true),
+            'paytech.env' => self::field('Environnement', 'paytech', default: 'prod'),
+
+            'stripe.secret' => self::field('Clé secrète (sk_live_… ou sk_test_…)', 'stripe', secret: true, span: 'full', revealable: true),
+            'stripe.webhook_secret' => self::field('Secret du webhook (whsec_…)', 'stripe', secret: true, span: 'full', revealable: true),
+            'stripe.payment_link' => self::field('Lien de paiement fixe pour les dons (facultatif)', 'stripe', span: 'full'),
+
+            'paypal.client_id' => self::field('Client ID', 'paypal', secret: true, span: 'full', revealable: true),
+            'paypal.client_secret' => self::field('Secret', 'paypal', secret: true, span: 'full', revealable: true),
+            'paypal.mode' => self::field('Environnement', 'paypal', default: 'sandbox'),
+            'paypal.webhook_id' => self::field('ID du webhook', 'paypal', span: 'full'),
+
+            'membership_card.price' => self::field('Prix de la carte (FCFA)', 'membership_card', type: 'integer', public: true),
         ];
     }
 
@@ -127,6 +148,18 @@ final class SiteSettings
                 'title' => 'Paiement Orange Money',
                 'description' => 'Numéro de réception des cotisations et clés marchand Orange Money.',
             ],
+            'paytech' => [
+                'title' => 'Paiement PayTech',
+                'description' => 'Wave, Orange Money, Free Money et carte bancaire via PayTech (paytech.sn). Clés dans votre espace PayTech, rubrique API. URL IPN : https://jilouljadid.com/api/v1/payments/paytech/webhook',
+            ],
+            'stripe' => [
+                'title' => 'Paiement Stripe',
+                'description' => 'Carte bancaire internationale (diaspora). Une clé sk_test_ active le mode test, sk_live_ la production. Dans Stripe → Développeurs → Webhooks, ajoutez l’URL https://jilouljadid.com/api/v1/payments/stripe/webhook avec les événements checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed et checkout.session.expired, puis collez ici son secret whsec_. Laissez le lien de paiement vide pour que chaque don soit suivi automatiquement.',
+            ],
+            'paypal' => [
+                'title' => 'Paiement PayPal',
+                'description' => 'PayPal n’accepte pas le franc CFA : les montants sont encaissés en euros (1 € = 655,957 FCFA). Clés dans developer.paypal.com → Apps & Credentials (onglet Sandbox pour les tests, Live pour la production). Créez ensuite un webhook vers https://jilouljadid.com/api/v1/payments/paypal/webhook avec les événements Checkout order approved, Payment capture completed, Payment capture denied et Payment capture refunded, puis collez ici son ID.',
+            ],
         ];
     }
 
@@ -139,7 +172,7 @@ final class SiteSettings
 
         foreach (self::fields() as $key => $field) {
             if ($field['secret']) {
-                $state[$key] = '';
+                $state[$key] = $field['revealable'] ? self::value($key) : '';
 
                 continue;
             }
@@ -226,18 +259,19 @@ final class SiteSettings
      */
     public static function publicPayload(): array
     {
-        $latitude = (float) self::value('site.latitude', '14.7437965');
-        $longitude = (float) self::value('site.longitude', '-17.4674915');
+        // Toujours les mêmes défauts que le formulaire « Coordonnées » (admin).
+        $latitude = (float) self::value('site.latitude', self::fieldDefault('site.latitude'));
+        $longitude = (float) self::value('site.longitude', self::fieldDefault('site.longitude'));
 
         return [
-            'address' => (string) self::value('site.address', 'Dakar'),
-            'city' => (string) self::value('site.city', 'Dakar'),
-            'phone' => (string) self::value('site.phone', '+221 77 452 43 43'),
+            'address' => (string) self::value('site.address', self::fieldDefault('site.address')),
+            'city' => (string) self::value('site.city', self::fieldDefault('site.city')),
+            'phone' => (string) self::value('site.phone', self::fieldDefault('site.phone')),
             'payment_contacts' => [
                 'wave' => (string) self::value('wave.payment_phone', ''),
                 'orange_money' => (string) self::value('orange_money.payment_phone', ''),
             ],
-            'email' => (string) self::value('site.email', 'Jilouljadid1@gmail.com'),
+            'email' => (string) self::value('site.email', self::fieldDefault('site.email')),
             'latitude' => $latitude,
             'longitude' => $longitude,
             'footer_note' => (string) self::value('site.footer_note', ''),
@@ -288,6 +322,16 @@ final class SiteSettings
             'orange_money.merchant_key' => 'services.orange_money.merchant_key',
             'orange_money.client_id' => 'services.orange_money.client_id',
             'orange_money.client_secret' => 'services.orange_money.client_secret',
+            'paytech.api_key' => 'services.paytech.api_key',
+            'paytech.api_secret' => 'services.paytech.api_secret',
+            'paytech.env' => 'services.paytech.env',
+            'stripe.secret' => 'services.stripe.secret',
+            'stripe.webhook_secret' => 'services.stripe.webhook_secret',
+            'stripe.payment_link' => 'services.stripe.payment_link',
+            'paypal.client_id' => 'services.paypal.client_id',
+            'paypal.client_secret' => 'services.paypal.client_secret',
+            'paypal.mode' => 'services.paypal.mode',
+            'paypal.webhook_id' => 'services.paypal.webhook_id',
         ];
 
         foreach ($map as $settingKey => $configKey) {
@@ -307,6 +351,12 @@ final class SiteSettings
         $stored = self::raw($key);
 
         return ($stored === null || $stored === '') ? $default : $stored;
+    }
+
+    /** Défaut déclaré dans fields() — une seule source de vérité avec l’admin. */
+    public static function fieldDefault(string $key): string
+    {
+        return (string) (self::fields()[$key]['default'] ?? '');
     }
 
     private static function raw(string $key): ?string
@@ -442,17 +492,20 @@ final class SiteSettings
     private static function defaultLinks(string $key): array
     {
         $useful = [
-            self::link('/a-propos', 'Accueil', 'Home', 'الرئيسية'),
+            self::link('/accueil', 'Accueil', 'Home', 'الرئيسية'),
             self::link('/evenements', 'Événements', 'Events', 'الفعاليات'),
             self::link('/direct', 'En direct', 'Live', 'البث المباشر'),
             self::link('/communaute', 'Communauté', 'Community', 'المجتمع'),
             self::link('/mediatheque', 'Médiathèque', 'Media library', 'المكتبة الإعلامية'),
+            self::link('/mediatheque/bibliotheque', 'Bibliothèque', 'Library', 'المكتبة'),
             self::link('/contact', 'Contact', 'Contact', 'اتصل بنا'),
         ];
 
         $other = [
             self::link('/rejoindre', 'Rejoindre', 'Join', 'الانضمام'),
             self::link('/soutien', 'Faire un don', 'Donate', 'تبرّع'),
+            self::link('/carte-membre', 'Obtenir ma carte de membre', 'Get my membership card', 'احصل على بطاقة العضوية'),
+            self::link('/confidentialite', 'Confidentialité', 'Privacy', 'الخصوصية'),
         ];
 
         return $key === 'footer.other_links' ? $other : $useful;
@@ -481,7 +534,7 @@ final class SiteSettings
     }
 
     /**
-     * @return array{label: string, section: string, type: string, public: bool, secret: bool, default: string, span: string}
+     * @return array{label: string, section: string, type: string, public: bool, secret: bool, revealable: bool, default: string, span: string}
      */
     private static function field(
         string $label,
@@ -491,6 +544,7 @@ final class SiteSettings
         bool $public = false,
         bool $secret = false,
         string $span = '1',
+        bool $revealable = false,
     ): array {
         return [
             'label' => $label,
@@ -498,6 +552,7 @@ final class SiteSettings
             'type' => $type,
             'public' => $public,
             'secret' => $secret,
+            'revealable' => $revealable,
             'default' => $default,
             'span' => $span,
         ];

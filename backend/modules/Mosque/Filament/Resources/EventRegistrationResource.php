@@ -14,7 +14,7 @@ class EventRegistrationResource extends Resource
 {
     public static function canViewAny(): bool
     {
-        return \Modules\Core\Support\PanelAccess::allows('zawiya');
+        return \Modules\Core\Support\PanelAccess::allows('events');
     }
 
     protected static ?string $model = EventRegistration::class;

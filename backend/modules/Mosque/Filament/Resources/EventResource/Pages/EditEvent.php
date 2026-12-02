@@ -6,6 +6,7 @@ use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 use Modules\Mosque\Filament\Resources\EventResource;
 use Modules\Mosque\Models\MosqueEvent;
+use Modules\Mosque\Services\SyncEventGalleryToMediatheque;
 
 class EditEvent extends EditRecord
 {
@@ -36,5 +37,12 @@ class EditEvent extends EditRecord
         }
 
         return $data;
+    }
+
+    protected function afterSave(): void
+    {
+        /** @var MosqueEvent $event */
+        $event = $this->record;
+        app(SyncEventGalleryToMediatheque::class)->sync($event);
     }
 }

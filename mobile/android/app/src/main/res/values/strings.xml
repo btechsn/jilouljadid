@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Jiloul Jadid</string>
+    <string name="title_activity_main">Jiloul Jadid</string>
+    <string name="package_name">com.jilouljadid.app</string>
+    <string name="custom_url_scheme">com.jilouljadid.app</string>
+</resources>

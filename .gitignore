@@ -38,3 +38,8 @@ out/
 Thumbs.db
 .idea/
 *.log
+
+# Fichiers locaux / imports (ne pas versionner)
+inbox/
+backend/storage/app/sms-digests/*
+!backend/storage/app/sms-digests/.gitignore

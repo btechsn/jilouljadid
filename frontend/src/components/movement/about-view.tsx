@@ -9,36 +9,120 @@ import { AboutShortcuts } from "@/components/movement/about-shortcuts";
 
 type Locale = "fr" | "en" | "ar";
 
-const FALLBACK_SLIDES: Record<
-  Locale,
-  { eyebrow: string; title: string; href: string; image?: string; focus?: string; fit?: "cover" | "contain" }[]
-> = {
-  fr: [
-    { eyebrow: "Accueil", title: "La Nouvelle Génération", href: "#mouvement", image: "/brand/intro-lecon.jpg", focus: "center 78%" },
-    { eyebrow: "Le programme", title: "Objectifs généraux", href: "#objectifs", image: "/brand/intro-lecon.jpg", focus: "center 75%" },
-  ],
-  en: [
-    { eyebrow: "Home", title: "The New Generation", href: "#mouvement", image: "/brand/intro-lecon.jpg", focus: "center 78%" },
-    { eyebrow: "The programme", title: "General aims", href: "#objectifs", image: "/brand/intro-lecon.jpg", focus: "center 75%" },
-  ],
-  ar: [
-    { eyebrow: "الرئيسية", title: "الجيل الجديد", href: "#mouvement", image: "/brand/intro-lecon.jpg", focus: "center 78%" },
-    { eyebrow: "البرنامج", title: "الأهداف العامة", href: "#objectifs", image: "/brand/intro-lecon.jpg", focus: "center 75%" },
-  ],
-};
-
 const FALLBACK_VOICES: Record<Locale, TestimonialCard[]> = {
   fr: [
-    { id: "aissatou", author: "Aïssatou Ndiaye", relation: "parent", content: "Le mouvement donne aux jeunes un cadre de fraternité et de bonnes valeurs." },
-    { id: "moussa", author: "Moussa Fall", relation: "member", content: "Suivre la voie dans les paroles et dans les actes : c’est ce que j’ai trouvé ici." },
+    {
+      id: "babacar",
+      author: "Babacar Seck",
+      relation: "Membre",
+      content: "Jiloul Jadid m’a donné un cadre clair pour servir la jeunesse et rester fidèle à la voie.",
+    },
+    {
+      id: "diankha",
+      author: "Ibrahima Diankha",
+      relation: "Membre",
+      content: "Dans le mouvement, j’ai trouvé des frères engagés, des actions concrètes et une vraie fraternité.",
+    },
+    {
+      id: "deme",
+      author: "Ibrahima Deme",
+      relation: "Membre",
+      content: "Les sections et les événements de Jiloul Jadid m’aident à avancer, ici à Dakar comme ailleurs.",
+    },
+    {
+      id: "assane",
+      author: "Imam Assane Cissé Gueye",
+      relation: "Imam",
+      content: "Ce mouvement porte l’esprit de la Fayda auprès des nouvelles générations, avec sérieux et lumière.",
+    },
+    {
+      id: "yacine",
+      author: "Yacine Cissé",
+      relation: "Membre",
+      content: "Avec Jiloul Jadid, on apprend à unir les rangs et à servir autour de Seydina Aliou Cissé.",
+    },
+    {
+      id: "sophie",
+      author: "Sophie Sow",
+      relation: "Membre",
+      content: "Jiloul Jadid m’a appris à m’engager avec les sœurs et à vivre la voie au quotidien.",
+    },
   ],
   en: [
-    { id: "aissatou", author: "Aïssatou Ndiaye", relation: "parent", content: "The movement gives the young a setting of brotherhood and sound values." },
-    { id: "moussa", author: "Moussa Fall", relation: "member", content: "To follow the path in words and in deeds: that is what I found here." },
+    {
+      id: "babacar",
+      author: "Babacar Seck",
+      relation: "Member",
+      content: "Jiloul Jadid gave me a clear framework to serve the youth and stay true to the path.",
+    },
+    {
+      id: "diankha",
+      author: "Ibrahima Diankha",
+      relation: "Member",
+      content: "In the movement I found committed brothers, concrete action and true brotherhood.",
+    },
+    {
+      id: "deme",
+      author: "Ibrahima Deme",
+      relation: "Member",
+      content: "Jiloul Jadid’s sections and events help me move forward, in Dakar and beyond.",
+    },
+    {
+      id: "assane",
+      author: "Imam Assane Cissé Gueye",
+      relation: "Imam",
+      content: "This movement carries the spirit of the Fayda to new generations, with seriousness and light.",
+    },
+    {
+      id: "yacine",
+      author: "Yacine Cissé",
+      relation: "Member",
+      content: "With Jiloul Jadid we learn to unite the ranks and to serve around Seydina Aliou Cissé.",
+    },
+    {
+      id: "sophie",
+      author: "Sophie Sow",
+      relation: "Member",
+      content: "Jiloul Jadid taught me to engage with the sisters and to live the path every day.",
+    },
   ],
   ar: [
-    { id: "aissatou", author: "Aïssatou Ndiaye", relation: "parent", content: "تمنح الحركة الشباب إطار أخوة وقيم حسنة." },
-    { id: "moussa", author: "Moussa Fall", relation: "member", content: "اتباع السبيل في الأقوال والأفعال: هذا ما وجدته هنا." },
+    {
+      id: "babacar",
+      author: "Babacar Seck",
+      relation: "عضو",
+      content: "منحني جيلول جديد إطاراً واضحاً لخدمة الشباب والثبات على الطريق.",
+    },
+    {
+      id: "diankha",
+      author: "Ibrahima Diankha",
+      relation: "عضو",
+      content: "وجدت في الحركة إخوة ملتزمين وعملاً ملموساً وأخوة حقيقية.",
+    },
+    {
+      id: "deme",
+      author: "Ibrahima Deme",
+      relation: "عضو",
+      content: "أقسام جيلول جديد وفعالياته تعينني على التقدم، في دكار وخارجها.",
+    },
+    {
+      id: "assane",
+      author: "Imam Assane Cissé Gueye",
+      relation: "إمام",
+      content: "تحمل هذه الحركة روح الفيضة إلى الأجيال الجديدة، بجدية ونور.",
+    },
+    {
+      id: "yacine",
+      author: "Yacine Cissé",
+      relation: "عضو",
+      content: "مع جيلول جديد نتعلم توحيد الصفوف والخدمة حول سيدنا عليو سيسي.",
+    },
+    {
+      id: "sophie",
+      author: "Sophie Sow",
+      relation: "عضو",
+      content: "علمني جيلول جديد الالتزام مع الأخوات وعيش الطريق يومياً.",
+    },
   ],
 };
 
@@ -47,11 +131,6 @@ const FALLBACK_PARTNERS: PartnerLogo[] = [
   { id: "biblio", name: "Bibliothèque Islamique de Dakar", logoUrl: "/brand/slide-academique.jpg", websiteUrl: null },
   { id: "radio", name: "Radio Fréquence Islam", logoUrl: "/brand/slide-live.jpg", websiteUrl: null },
 ];
-
-function hrefOf(locale: string, href: string) {
-  if (href.startsWith("#") || href.startsWith(`/${locale}/`)) return href;
-  return `/${locale}${href}`;
-}
 
 type Props = {
   locale: string;
@@ -71,18 +150,9 @@ export async function AboutView({
   const lang: Locale = locale === "en" || locale === "ar" ? locale : "fr";
   const arabic = lang === "ar";
   const t = await getTranslations("pages.accueil");
+  const cardT = await getTranslations("cardOrder");
 
-  const editorial: BannerSlide[] = FALLBACK_SLIDES[lang].map((slide) => ({
-    ...slide,
-    text: "",
-    href: hrefOf(locale, slide.href),
-    image: slide.image || "/brand/intro-lecon.jpg",
-    focus: slide.focus || "center 35%",
-    fit: slide.fit || "cover",
-  }));
-
-  const slides: BannerSlide[] =
-    featuredSlides.length > 0 ? [...featuredSlides, ...editorial] : editorial;
+  const slides = featuredSlides;
 
   const voiceItems = testimonials.length > 0 ? testimonials : FALLBACK_VOICES[lang];
   const partnerItems = partners.length > 0 ? partners : FALLBACK_PARTNERS;
@@ -105,7 +175,7 @@ export async function AboutView({
     <article>
       <div className="relative overflow-x-clip">
         <LiveAnnouncementBar />
-        <BannerSlider slides={slides} />
+        {slides.length > 0 ? <BannerSlider slides={slides} /> : null}
         <AboutShortcuts locale={locale} />
       </div>
 

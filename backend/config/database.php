@@ -9,8 +9,8 @@ return [
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
-            'database' => env('DB_DATABASE', 'nujumalhuda'),
-            'username' => env('DB_USERNAME', 'nujumalhuda'),
+            'database' => env('DB_DATABASE', 'jilouljadid'),
+            'username' => env('DB_USERNAME', 'jilouljadid'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
@@ -29,7 +29,7 @@ return [
         'client' => env('REDIS_CLIENT', 'phpredis'),
         'options' => [
             'cluster' => env('REDIS_CLUSTER', 'redis'),
-            'prefix' => env('REDIS_PREFIX', 'nujumalhuda_'),
+            'prefix' => env('REDIS_PREFIX', 'jilouljadid_'),
         ],
         'default' => [
             'url' => env('REDIS_URL'),

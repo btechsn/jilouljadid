@@ -13,13 +13,12 @@ class User extends \Modules\Core\Models\User implements FilamentUser
     {
         return $this->disabled_at === null && $this->hasAnyRole([
             'admin',
-            'director',
+            'coordinator',
             'secretary',
-            'teacher',
-            'academic_admin',
-            'dahira_muqaddam',
-            'dahira_secretary',
-            'dahira_treasurer',
+            'media',
+            'section_lead',
+            'section_secretary',
+            'section_treasurer',
         ]);
     }
 }

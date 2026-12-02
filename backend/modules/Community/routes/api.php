@@ -25,9 +25,11 @@ Route::prefix('api/v1/community')->middleware('api')->group(function () {
         Route::post('sponsorships', [CommunityController::class, 'sponsor'])->middleware('throttle:10,1');
         Route::post('questions', [CommunityController::class, 'ask']);
         Route::get('discussions', [DiscussionController::class, 'index']);
-        Route::post('discussions', [DiscussionController::class, 'store']);
+        Route::get('discussions/members', [DiscussionController::class, 'members']);
+        Route::post('discussions/direct', [DiscussionController::class, 'openDirect']);
         Route::get('discussions/{id}/messages', [DiscussionController::class, 'messages']);
         Route::post('discussions/{id}/messages', [DiscussionController::class, 'post']);
+        Route::post('discussions/{id}/read', [DiscussionController::class, 'markRead']);
         Route::post('messages/{messageId}/hide', [DiscussionController::class, 'hide']);
     });
 });

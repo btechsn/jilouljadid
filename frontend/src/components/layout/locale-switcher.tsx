@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname, useRouter } from "@/i18n/routing";
+import { usePathname } from "@/i18n/routing";
 
 import { cn } from "@/lib/utils";
 
@@ -35,8 +35,26 @@ export function LocaleSwitcher({
 }) {
   const locale = useLocale();
   const pathname = usePathname();
-  const router = useRouter();
   const t = useTranslations("common");
+
+  const switchTo = (code: string) => {
+    if (code === locale) {
+      setOpen(false);
+      return;
+    }
+    setOpen(false);
+    // Navigation complète : évite /en/en/... et les échecs silencieux de router.replace.
+    const fromRouter = (pathname || "/").replace(/^\/(fr|en|ar)(?=\/|$)/, "") || "/";
+    const fromWindow =
+      typeof window !== "undefined"
+        ? window.location.pathname.replace(/^\/(fr|en|ar)(?=\/|$)/, "") || "/"
+        : fromRouter;
+    const path = fromWindow || fromRouter || "/";
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    const hash = typeof window !== "undefined" ? window.location.hash : "";
+    const next = `/${code}${path === "/" ? "" : path}${search}${hash}`;
+    window.location.assign(next);
+  };
 
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -96,10 +114,7 @@ export function LocaleSwitcher({
                 aria-checked={active}
                 lang={item.code}
                 dir={item.dir}
-                onClick={() => {
-                  setOpen(false);
-                  router.replace(pathname as never, { locale: item.code });
-                }}
+                onClick={() => switchTo(item.code)}
                 className={cn(
                   "flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-small transition-colors",
                   active

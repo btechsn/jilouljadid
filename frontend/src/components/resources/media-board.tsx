@@ -13,58 +13,8 @@ import { cn } from "@/lib/utils";
 const PER_PAGE = 48;
 const MEDIA_HERO_FALLBACK = "/brand/slide-actualites.jpg";
 
-/** Photos locales du mouvement quand l’API galerie est vide. */
-const LOCAL_MEDIA: GalleryMediaItem[] = [
-  {
-    id: "local-imam-day-1",
-    kind: "photo",
-    caption: "Imam Day",
-    event_name: "Imam Day",
-    media_url: "/events/imam-day.jpg",
-  },
-  {
-    id: "local-ansaroudine-1",
-    kind: "photo",
-    caption: "Journée Ansaroudine",
-    event_name: "Journée Ansaroudine",
-    media_url: "/events/ansaroudine-1.jpg",
-  },
-  {
-    id: "local-ansaroudine-2",
-    kind: "photo",
-    caption: "Journée Ansaroudine",
-    event_name: "Journée Ansaroudine",
-    media_url: "/events/ansaroudine-2.jpg",
-  },
-  {
-    id: "local-ansaroudine-3",
-    kind: "photo",
-    caption: "Journée Ansaroudine",
-    event_name: "Journée Ansaroudine",
-    media_url: "/events/ansaroudine-3.jpg",
-  },
-  {
-    id: "local-guediawaye-1",
-    kind: "photo",
-    caption: "Prière et hadara",
-    event_name: "Prière et hadara du vendredi",
-    media_url: "/events/guediawaye-1.jpg",
-  },
-  {
-    id: "local-guediawaye-2",
-    kind: "photo",
-    caption: "Prière et hadara",
-    event_name: "Prière et hadara du vendredi",
-    media_url: "/events/guediawaye-2.jpg",
-  },
-  {
-    id: "local-guediawaye-3",
-    kind: "photo",
-    caption: "Prière et hadara",
-    event_name: "Prière et hadara du vendredi",
-    media_url: "/events/guediawaye-3.jpg",
-  },
-];
+/** Plus de médias de démo côté front — uniquement l’API médiathèque. */
+const LOCAL_MEDIA: GalleryMediaItem[] = [];
 
 type EventGroup = {
   key: string;
@@ -87,6 +37,33 @@ function youtubeId(url: string): string | null {
   return null;
 }
 
+function youtubePlaylistId(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes("youtube.com") || parsed.hostname.includes("youtu.be")) {
+      return parsed.searchParams.get("list");
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function youtubePlaylistEmbed(url: string): string | null {
+  const list = youtubePlaylistId(url);
+  if (!list) return null;
+  // Démarrer sur la 1ʳᵉ vidéo de la playlist (index 0). Sans ça, YouTube
+  // démarre souvent sur la dernière ajoutée (ex. épisode 27).
+  const params = new URLSearchParams({
+    listType: "playlist",
+    list,
+    index: "0",
+  });
+  return `https://www.youtube.com/embed?${params.toString()}`;
+}
+
+const FALLBACK_PLAYLISTS: GalleryMediaItem[] = [];
+
 function isDirectVideo(url: string): boolean {
   return /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(url);
 }
@@ -103,14 +80,19 @@ function groupByEvent(items: GalleryMediaItem[], untitled: string): EventGroup[]
       map.set(key, { key, title, items: [item] });
     }
   }
-  return [...map.values()];
+  // Événements du plus récent au plus ancien (max taken_on du groupe).
+  return [...map.values()].sort((a, b) => {
+    const maxDate = (group: EventGroup) =>
+      Math.max(0, ...group.items.map((i) => (i.taken_on ? Date.parse(i.taken_on) : 0)));
+    return maxDate(b) - maxDate(a);
+  });
 }
 
 export function MediaBoard() {
   const locale = useLocale();
   const t = useTranslations("media");
   const pages = useTranslations("pages.media");
-  const [kind, setKind] = useState<"" | "photo" | "video">("");
+  const [kind, setKind] = useState<"" | "photo" | "video" | "playlist">("");
   const [draft, setDraft] = useState("");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
@@ -118,11 +100,16 @@ export function MediaBoard() {
   const [slideScope, setSlideScope] = useState<GalleryMediaItem[]>([]);
   const [heroImage, setHeroImage] = useState(MEDIA_HERO_FALLBACK);
 
+  const galleryKind = kind === "playlist" ? "" : kind;
   const { data: apiData, isLoading, meta } = useMediaGallery({
-    kind: kind || undefined,
+    kind: galleryKind || undefined,
     q: q || undefined,
     page,
     perPage: PER_PAGE,
+  });
+  const { data: playlistApi } = useMediaGallery({
+    kind: "playlist",
+    perPage: 24,
   });
 
   useEffect(() => {
@@ -142,12 +129,30 @@ export function MediaBoard() {
     };
   }, []);
 
-  const data = useMemo(() => {
-    if (apiData.length > 0) return apiData;
+  const playlists = useMemo(() => {
+    const source = playlistApi.length > 0 ? playlistApi : FALLBACK_PLAYLISTS;
     const needle = q.trim().toLocaleLowerCase(locale);
-    return LOCAL_MEDIA.filter((item) => {
-      if (kind && item.kind !== kind) return false;
-      if (!needle) return true;
+    if (!needle) return source;
+    return source.filter((item) => {
+      const hay = `${item.caption} ${item.event_name || ""}`.toLocaleLowerCase(locale);
+      return hay.includes(needle);
+    });
+  }, [playlistApi, q, locale]);
+
+  const data = useMemo(() => {
+    if (kind === "playlist") return [];
+    const seen = new Set<string>();
+    const merged: GalleryMediaItem[] = [];
+    for (const item of [...apiData, ...LOCAL_MEDIA]) {
+      if (kind && item.kind !== kind) continue;
+      const key = item.media_url || item.id;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(item);
+    }
+    const needle = q.trim().toLocaleLowerCase(locale);
+    if (!needle) return merged;
+    return merged.filter((item) => {
       const hay = `${item.caption} ${item.event_name || ""}`.toLocaleLowerCase(locale);
       return hay.includes(needle);
     });
@@ -155,6 +160,8 @@ export function MediaBoard() {
 
   const groups = useMemo(() => groupByEvent(data, t("untitledEvent")), [data, t]);
   const totalPages = Math.max(1, meta?.last_page ?? 1);
+  const showPlaylists = kind === "" || kind === "playlist";
+  const showGallery = kind !== "playlist";
 
   useEffect(() => {
     setPage(1);
@@ -170,6 +177,7 @@ export function MediaBoard() {
         { id: "" as const, label: t("filters.all") },
         { id: "photo" as const, label: t("filters.photo") },
         { id: "video" as const, label: t("filters.video") },
+        { id: "playlist" as const, label: t("filters.playlist") },
       ] as const,
     [t],
   );
@@ -234,17 +242,110 @@ export function MediaBoard() {
             </form>
           </div>
 
-          {isLoading ? (
+          {showPlaylists && playlists.length === 0 && kind === "playlist" ? (
+            <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-content-secondary">
+              {q ? pages("noMatch") : pages("empty")}
+            </p>
+          ) : null}
+
+          {showPlaylists && playlists.length > 0 ? (
+            <section className="mt-10 space-y-5" aria-labelledby="youtube-playlists">
+              <div>
+                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gold-600">
+                  <EightPointStar size={12} />
+                  YouTube
+                </p>
+                <h2
+                  id="youtube-playlists"
+                  className="mt-1 font-sans text-xl font-extrabold text-content sm:text-2xl"
+                >
+                  {t("playlistsTitle")}
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm text-content-secondary">{t("playlistsLede")}</p>
+              </div>
+              <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {playlists.map((item) => {
+                  const embed = youtubePlaylistEmbed(item.media_url);
+                  const cover = item.thumbnail_url || item.media_url;
+                  return (
+                    <li
+                      key={item.id}
+                      className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5"
+                    >
+                      {embed ? (
+                        <div className="relative aspect-video bg-brand-950">
+                          <iframe
+                            title={item.event_name || item.caption || t("filters.playlist")}
+                            src={embed}
+                            className="absolute inset-0 h-full w-full border-0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        </div>
+                      ) : (
+                        <a
+                          href={item.media_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="group relative block bg-[#e8f0f7]"
+                        >
+                          {cover.startsWith("/") || cover.startsWith("http") ? (
+                            <Image
+                              src={cover}
+                              alt={item.caption || item.event_name || ""}
+                              width={868}
+                              height={1096}
+                              sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+                              className="h-auto w-full object-contain"
+                              unoptimized={cover.startsWith("http")}
+                              priority
+                            />
+                          ) : null}
+                          <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-90 transition group-hover:opacity-100">
+                            <span className="inline-flex size-14 items-center justify-center rounded-full bg-brand-950/70 text-white shadow-lg">
+                              <PlayIcon />
+                            </span>
+                          </span>
+                        </a>
+                      )}
+                      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-content">
+                            {item.event_name || item.caption || t("filters.playlist")}
+                          </p>
+                          {item.caption && item.event_name ? (
+                            <p className="mt-0.5 line-clamp-2 text-xs text-content-secondary">
+                              {item.caption}
+                            </p>
+                          ) : null}
+                        </div>
+                        <a
+                          href={item.media_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex shrink-0 rounded-full bg-gold-300 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-950 hover:bg-gold-200"
+                        >
+                          {t("openPlaylist")}
+                        </a>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
+
+          {showGallery && isLoading ? (
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, index) => (
                 <div key={index} className="aspect-[4/3] animate-pulse rounded-2xl bg-white" />
               ))}
             </div>
-          ) : groups.length === 0 ? (
+          ) : showGallery && groups.length === 0 ? (
             <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-content-secondary">
               {q || kind ? pages("noMatch") : pages("empty")}
             </p>
-          ) : (
+          ) : showGallery ? (
             <>
               <div className="mt-10 space-y-12">
                 {groups.map((group) => (
@@ -359,7 +460,7 @@ export function MediaBoard() {
                 </nav>
               ) : null}
             </>
-          )}
+          ) : null}
         </div>
       </section>
 
